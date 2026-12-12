@@ -1,0 +1,14 @@
+import { type01 } from './type-01-classic-maze.js';
+import { type02 } from './type-02-braided-maze.js';
+import { type03 } from './type-03-spiral-maze.js';
+import { type04 } from './type-04-mirrored-maze.js';
+import { type05 } from './type-05-river-maze.js';
+import { type06 } from './type-06-island-maze.js';
+import { type07 } from './type-07-comb-maze.js';
+import { type08 } from './type-08-ring-maze.js';
+import { type09 } from './type-09-cross-maze.js';
+import { type10 } from './type-10-labyrinth-maze.js';
+import { type11 } from './type-11-shattered-maze.js';
+import { type12 } from './type-12-keepers-maze.js';
+export const MAZE_TYPES = [type01,type02,type03,type04,type05,type06,type07,type08,type09,type10,type11,type12];
+export const typeForLake = (lake) => MAZE_TYPES[(lake - 1) % 12];

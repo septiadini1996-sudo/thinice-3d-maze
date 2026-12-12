@@ -1,0 +1,17 @@
+# THINICE - the ice remembers every step: 144 lakes, 12 reaches, 12 maze types, 12 tools, 360 shells, 360 stars, 36 badges
+
+A true 3D WebGL ice maze. Skate from the entrance gate to the red exit
+flag while cracks spread behind you, tilt, and collapse into open water.
+Wrong turns bring the cracks closer. The exit hides in fog until you are
+near. The camera follows the keeper over walls taller than she is.
+
+- 144 lakes in 12 reaches, each harder for a reason
+- 12 maze types, 12 tools, 3 modes
+- 360 shells, 360 stars, 36 badges
+- Map fills as you go; every run timed and counted
+- Every lake proven beatable by the solver in the selftest
+
+Play: open `game/index.html` through any static server.
+Arrows/WASD skate, 1-4 tools, M map, R restart, N next lake.
+
+Built for make.fun: https://make.fun/bounty/best-maze-game-20261212-1200

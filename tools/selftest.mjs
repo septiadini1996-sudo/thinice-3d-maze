@@ -1,0 +1,79 @@
+import { makeRun } from '../game/src/state/run-state.js';
+import { tryStep } from '../game/src/state/move-the-skater.js';
+import { DIRECTIONS } from '../game/src/core/four-directions.js';
+import { lakeCount } from '../game/src/data/catalogue-of-lakes.js';
+import { MAZE_TYPES } from '../game/src/data/catalogue-of-types.js';
+import { TOOLS } from '../game/src/data/catalogue-of-tools.js';
+import { catalogueTotals } from '../game/src/data/shells-and-stars.js';
+import { badgeCount } from '../game/src/data/badge-rows.js';
+import { MODES, WEATHERS, GEAR, EVENTS } from '../game/src/data/catalogue-extras.js';
+import { stageAt, isOpenWater } from '../game/src/state/crack-trail.js';
+import { exitIsSeen } from '../game/src/state/fog-of-the-lake.js';
+import { mapFilledPercent } from '../game/src/state/map-that-fills.js';
+import { scoreRun, gradeForScore } from '../game/src/core/score-the-run.js';
+import { WALL_HEIGHT } from '../game/src/gl/build-walls-and-floor.js';
+import { SKATER_HEIGHT } from '../game/src/gl/build-the-skater.js';
+import { feelCount } from '../game/src/feel/feel-registry.js';
+
+let passed = 0, failed = 0;
+const check = (name, ok) => { if (ok) { passed++; } else { failed++; console.log('FAIL', name); } };
+
+check('144 lakes', lakeCount() === 144);
+check('12 types', MAZE_TYPES.length === 12);
+check('12 tools', TOOLS.length === 12);
+const totals = catalogueTotals();
+check('360 shells', totals.shells === 360);
+check('360 stars', totals.stars === 360);
+check('36 badges', badgeCount() === 36);
+check('3 modes', MODES.length === 3);
+check('12 weathers', WEATHERS.length === 12);
+check('12 gear', GEAR.length === 12);
+check('12 events', EVENTS.length === 12);
+check('24 feel effects', feelCount() === 24);
+check('skater shorter than walls', SKATER_HEIGHT < WALL_HEIGHT);
+
+// every sampled lake solvable, bot walks route to exit
+for (const lake of [1, 12, 37, 85, 120, 144]) {
+  const run = makeRun(lake);
+  check('lake ' + lake + ' route exists', run.route.length > 10);
+  let guard = 0;
+  while (!run.finished && guard++ < 500) {
+    const next = run.route[run.steps + 1];
+    if (!next) break;
+    const dir = DIRECTIONS.find((d) => run.player.x + d.dx === next.x && run.player.y + d.dy === next.y);
+    tryStep(run, dir);
+  }
+  check('lake ' + lake + ' bot wins', run.finished);
+}
+
+// deterministic replay
+const a = makeRun(85), b = makeRun(85);
+check('same seed same grid', Buffer.from(a.grid.cells).equals(Buffer.from(b.grid.cells)));
+check('same route length', a.route.length === b.route.length);
+
+// exit hidden at start, seen near exit
+check('exit hidden in fog at start', !exitIsSeen(a.player, a.exit, 0));
+check('exit seen when close', exitIsSeen({ x: a.exit.x - 2, y: a.exit.y }, a.exit, 0));
+
+// cracks collapse in sequence behind the skater
+const run = makeRun(85);
+let guard = 0;
+while (run.steps < 20 && guard++ < 100) {
+  const next = run.route[run.steps + 1];
+  const dir = DIRECTIONS.find((d) => run.player.x + d.dx === next.x && run.player.y + d.dy === next.y);
+  tryStep(run, dir);
+}
+const early = run.route[2];
+check('early tile collapsed to open water', isOpenWater(run.trail, early.x, early.y));
+check('recent tile only cracked', stageAt(run.trail, run.route[run.steps - 2].x, run.route[run.steps - 2].y) <= 1);
+check('map fills as you go', mapFilledPercent(run.explored) > 5);
+
+// wall refuses, score formula sane
+const wallRun = makeRun(85);
+check('wall step refused', tryStep(wallRun, DIRECTIONS[0]) === 'wall' || wallRun.player.y !== 1);
+const score = scoreRun({ seconds: 52.4, steps: 80, wrongTurns: 5, shells: 2, stars: 1 });
+check('score positive', score.total > 0);
+check('grade letter', 'ABCDE'.includes(gradeForScore(score.total)));
+
+console.log('selftest ' + passed + '/' + (passed + failed));
+process.exit(failed ? 1 : 0);

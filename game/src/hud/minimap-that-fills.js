@@ -1,0 +1,37 @@
+import { creamPanel } from './cream-panel.js';
+import { tileAt, ICE } from '../core/tile-grid.js';
+import { mapFilledPercent } from '../state/map-that-fills.js';
+import { exitIsSeen } from '../state/fog-of-the-lake.js';
+// Minimap fills with explored ice; exit appears only once seen.
+export function drawMinimap(ctx, run, width) {
+  const w = 218, h = 168, x = width - w - 16, y = 14;
+  creamPanel(ctx, x, y, w, h);
+  ctx.fillStyle = '#0f5b63';
+  ctx.font = 'bold 13px Georgia, serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('MAP FILLS AS YOU GO', x + 12, y + 16);
+  const gx = x + 12, gy = y + 28, gw = w - 24, gh = h - 58;
+  const cw = gw / run.grid.width, ch = gh / run.grid.height;
+  ctx.fillStyle = '#e9dfc6'; ctx.fillRect(gx, gy, gw, gh);
+  for (let ty = 0; ty < run.grid.height; ty++) for (let tx = 0; tx < run.grid.width; tx++) {
+    if (tileAt(run.grid, tx, ty) !== ICE) continue;
+    const seen = run.explored.seen.has(tx + ',' + ty);
+    ctx.fillStyle = seen ? '#17808c' : 'rgba(23,128,140,0.16)';
+    ctx.fillRect(gx + tx * cw, gy + ty * ch, Math.max(1.5, cw - 0.5), Math.max(1.5, ch - 0.5));
+  }
+  // entrance gate marker
+  ctx.fillStyle = '#b07a2a';
+  ctx.fillRect(gx + run.gate.x * cw - 2, gy + run.gate.y * ch - 2, 6, 6);
+  if (exitIsSeen(run.player, run.exit, run.lanternBoost)) {
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(gx + run.exit.x * cw - 3, gy + run.exit.y * ch - 3, 8, 8);
+  }
+  ctx.fillStyle = '#e8a13a';
+  ctx.beginPath();
+  ctx.arc(gx + (run.player.x + 0.5) * cw, gy + (run.player.y + 0.5) * ch, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#3a2a18';
+  ctx.font = 'bold 15px Georgia, serif';
+  ctx.fillText('MAP ' + mapFilledPercent(run.explored) + '% FILLED', x + 12, y + h - 14);
+}

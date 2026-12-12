@@ -1,0 +1,14 @@
+import { tool01 } from './tool-01-ice-pick.js';
+import { tool02 } from './tool-02-plank.js';
+import { tool03 } from './tool-03-lantern.js';
+import { tool04 } from './tool-04-rope.js';
+import { tool05 } from './tool-05-salt.js';
+import { tool06 } from './tool-06-compass.js';
+import { tool07 } from './tool-07-spikes.js';
+import { tool08 } from './tool-08-flare.js';
+import { tool09 } from './tool-09-auger.js';
+import { tool10 } from './tool-10-sled.js';
+import { tool11 } from './tool-11-bell.js';
+import { tool12 } from './tool-12-ember.js';
+export const TOOLS = [tool01,tool02,tool03,tool04,tool05,tool06,tool07,tool08,tool09,tool10,tool11,tool12];
+export const startingTools = () => TOOLS.slice(0, 4).map((t) => ({ ...t, left: t.charges }));
