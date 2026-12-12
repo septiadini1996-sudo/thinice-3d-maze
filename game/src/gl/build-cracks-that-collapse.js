@@ -1,53 +1,92 @@
 import { addBox, addQuad } from './box-batch.js';
-import { PALETTE } from './lake-palette.js';
-// Cracks glow, then the tile tilts into shards over black water.
+import { PALETTE, shadeColor } from './lake-palette.js';
+// Cracks are double-struck so they read on pale ice: a bright frost
+// rim with a near-black core inside it. Fresh cracks rim white;
+// glowing cracks rim amber. Then the tile tilts into snow-topped
+// shards over black water ringed with foam.
 export function buildCracks(batch, run, time) {
   for (const [key, stage] of run.trail.stages) {
     if (stage < 0) continue;
     const [x, y] = key.split(',').map(Number);
-    if (stage === 0) crackLines(batch, x, y, 0.5, [0.45, 0.65, 0.72]);
-    if (stage === 1) crackLines(batch, x, y, 0.75 + Math.sin(time * 6 + x) * 0.2, PALETTE.crackGlow);
+    if (stage === 0) crackWeb(batch, x, y, 0.44, PALETTE.crackRim);
+    if (stage === 1) crackWeb(batch, x, y, 0.58 + Math.sin(time * 6 + x) * 0.06, PALETTE.crackGlow);
     if (stage === 2) collapsingTile(batch, x, y, time);
     if (stage >= 3) openWaterShards(batch, x, y);
   }
 }
-function crackLines(batch, x, y, reach, color) {
-  const arms = [[1, 0.3], [-0.8, -0.5], [0.2, 1], [-0.4, 0.8], [0.9, -0.7]];
-  for (const [dx, dy] of arms) {
-    addQuad(batch, [
-      [x - 0.03, 0.015, y], [x + dx * reach * 0.45, 0.015, y + dy * reach * 0.45],
-      [x + dx * reach * 0.45 + 0.05, 0.015, y + dy * reach * 0.45 + 0.03], [x + 0.03, 0.015, y + 0.04],
-    ], color);
-    // hairline branch forking off each arm, like real ice splitting
-    const mx = x + dx * reach * 0.28, my = y + dy * reach * 0.28;
-    const px = -dy * 0.35, py = dx * 0.35;
-    addQuad(batch, [
-      [mx - 0.015, 0.016, my], [mx + px * reach * 0.4, 0.016, my + py * reach * 0.4],
-      [mx + px * reach * 0.4 + 0.025, 0.016, my + py * reach * 0.4 + 0.02], [mx + 0.015, 0.016, my + 0.02],
-    ], color);
+const hash2 = (x, y, salt) =>
+  Math.abs(((x + salt * 131) * 73856093) ^ ((y - salt * 71) * 19349663)) % 1000 / 1000;
+function stroke(batch, x1, z1, x2, z2, width, lift, color) {
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz) || 1;
+  const px = -dz / len * width, pz = dx / len * width;
+  addQuad(batch, [
+    [x1 - px, lift, z1 - pz], [x2 - px, lift, z2 - pz],
+    [x2 + px, lift, z2 + pz], [x1 + px, lift, z1 + pz],
+  ], color);
+}
+function crackWeb(batch, x, y, reach, rimColor) {
+  const arms = 6;
+  for (let i = 0; i < arms; i++) {
+    const angle = (i / arms) * Math.PI * 2 + hash2(x, y, i) * 0.7;
+    const len = reach * (0.55 + hash2(x + i, y, 21) * 0.5);
+    // two-segment arm with a kink, like ice splitting under load
+    const mx = x + Math.cos(angle) * len * 0.55;
+    const mz = y + Math.sin(angle) * len * 0.55;
+    const bend = angle + (hash2(x, y + i, 22) - 0.5) * 0.9;
+    const ex = mx + Math.cos(bend) * len * 0.5;
+    const ez = mz + Math.sin(bend) * len * 0.5;
+    stroke(batch, x, y, mx, mz, 0.038, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.028, 0.02, rimColor);
+    stroke(batch, x, y, mx, mz, 0.018, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.017, 0.027, PALETTE.crackCore);
+    // hairline fork off the kink
+    const fork = bend + (i % 2 ? 0.8 : -0.8);
+    const fx = mx + Math.cos(fork) * len * 0.34;
+    const fz = mz + Math.sin(fork) * len * 0.34;
+    stroke(batch, mx, mz, fx, fz, 0.026, 0.02, rimColor);
+    stroke(batch, mx, mz, fx, fz, 0.012, 0.027, PALETTE.crackCore);
   }
-  // bright impact centre where the skate struck
-  addBox(batch, x, 0.018, y, 0.12, 0.012, 0.12, color);
+  // impact crater: dark heart inside a frost ring
+  addBox(batch, x, 0.02, y, 0.2, 0.014, 0.2, rimColor);
+  addBox(batch, x, 0.028, y, 0.11, 0.014, 0.11, PALETTE.crackCore);
 }
 function collapsingTile(batch, x, y, time) {
   const tilt = 0.16 + Math.sin(time * 9 + x * 3) * 0.03;
-  addQuad(batch, [
-    [x - 0.48, 0.02, y - 0.48], [x + 0.48, 0.02 - tilt, y - 0.48],
-    [x + 0.48, 0.02 - tilt * 1.6, y + 0.48], [x - 0.48, 0.02 - tilt * 0.4, y + 0.48],
-  ], PALETTE.shard);
-  crackLines(batch, x, y, 0.9, PALETTE.crackGlow);
-  addBox(batch, x + 0.3, -0.05, y + 0.28, 0.3, 0.05, 0.24, PALETTE.shard);
+  addBox(batch, x, -0.14, y, 0.96, 0.05, 0.96, PALETTE.openWater);
+  // three snow-topped shards sinking at different angles
+  const shard = (ox, oz, w, drop, slope) => {
+    addQuad(batch, [
+      [x + ox - w, 0.03 - drop, y + oz - w], [x + ox + w, 0.03 - drop - slope, y + oz - w],
+      [x + ox + w, 0.03 - drop - slope * 1.7, y + oz + w], [x + ox - w, 0.03 - drop - slope * 0.5, y + oz + w],
+    ], PALETTE.shardSnow);
+    addBox(batch, x + ox, -0.04 - drop, y + oz, w * 1.7, 0.06, w * 1.7, PALETTE.shard);
+  };
+  shard(-0.2, -0.18, 0.3, 0, tilt);
+  shard(0.26, 0.1, 0.24, tilt * 0.7, tilt * 1.2);
+  shard(-0.05, 0.32, 0.2, tilt * 0.4, tilt * 0.6);
+  crackWeb(batch, x, y, 0.55, PALETTE.crackGlow);
+  foamRing(batch, x, y, -0.06);
 }
 function openWaterShards(batch, x, y) {
-  addBox(batch, x - 0.28, -0.1, y - 0.2, 0.34, 0.05, 0.26, PALETTE.shard);
-  addBox(batch, x + 0.3, -0.12, y + 0.24, 0.26, 0.05, 0.3, PALETTE.shard);
-  addBox(batch, x + 0.05, -0.14, y - 0.32, 0.2, 0.04, 0.18, PALETTE.shard);
-  // foam flecks ringing the black water where the tile went under
-  const foam = [0.85, 0.93, 0.96];
-  addBox(batch, x - 0.42, -0.08, y + 0.3, 0.16, 0.03, 0.1, foam);
-  addBox(batch, x + 0.4, -0.08, y - 0.34, 0.14, 0.03, 0.1, foam);
-  addBox(batch, x + 0.12, -0.09, y + 0.42, 0.18, 0.03, 0.09, foam);
-  addBox(batch, x - 0.15, -0.09, y - 0.44, 0.15, 0.03, 0.09, foam);
+  const floe = (ox, oz, w, lift) => {
+    addBox(batch, x + ox, lift, y + oz, w, 0.055, w * 0.8, PALETTE.shard);
+    addBox(batch, x + ox, lift + 0.035, y + oz, w * 0.78, 0.03, w * 0.6, PALETTE.shardSnow);
+  };
+  floe(-0.28, -0.2, 0.34, -0.1);
+  floe(0.3, 0.24, 0.27, -0.12);
+  floe(0.05, -0.33, 0.2, -0.13);
+  floe(-0.34, 0.3, 0.18, -0.14);
+  foamRing(batch, x, y, -0.09);
+}
+function foamRing(batch, x, y, lift) {
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + hash2(x, y, 31 + i) * 0.5;
+    const r = 0.4 + hash2(x + i, y, 41) * 0.07;
+    const s = 0.09 + hash2(x, y + i, 51) * 0.09;
+    addBox(batch, x + Math.cos(angle) * r, lift, y + Math.sin(angle) * r,
+      s, 0.03, s * 0.65, shadeColor(PALETTE.foam, 0.9 + hash2(x + i, y + i, 61) * 0.1));
+  }
 }
 export function buildCollectibles(batch, run, time) {
   for (const item of run.collectibles) {

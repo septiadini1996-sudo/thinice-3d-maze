@@ -38,11 +38,16 @@ void main() {
   vec3 n = normalize(vNormal);
   vec3 viewDir = normalize(uCamPos - vWorld);
   float dist = distance(uCamPos, vWorld);
-  // Material texture, two scales: coarse ink-wash blotches under fine
-  // grain, so flat faces read as hand-painted ice, snow and timber.
-  float blotch = 0.9 + 0.2 * hash(floor(vWorld * 2.5));
-  float grain = 0.92 + 0.16 * hash(floor(vWorld * 14.0));
-  vec3 albedo = vColor * blotch * grain;
+  // Material texture, three scales: coarse ink-wash blotches, fine
+  // grain, and face-aware detail — strata banding and melt streaks on
+  // upright wall faces, crystalline flecks on up-facing ice.
+  float blotch = 0.88 + 0.24 * hash(floor(vWorld * 2.5));
+  float grain = 0.9 + 0.2 * hash(floor(vWorld * 14.0));
+  float upright = 1.0 - step(0.5, abs(n.y));
+  float strata = 1.0 + upright * 0.1 * sin(vWorld.y * 26.0 + hash(vec3(floor(vWorld.x), 0.0, floor(vWorld.z))) * 3.0);
+  float streak = 1.0 - upright * 0.14 * step(0.82, hash(vec3(floor((vWorld.x + vWorld.z) * 16.0), 7.0, 3.0)));
+  float crystal = 1.0 + step(0.5, n.y) * 0.12 * step(0.9, hash(floor(vWorld * 30.0)));
+  vec3 albedo = vColor * blotch * grain * strata * streak * crystal;
   // Hemisphere ambient: cold sky above, deep ice bounce below.
   vec3 hemi = mix(vec3(0.16, 0.24, 0.38), vec3(0.55, 0.68, 0.88), n.y * 0.5 + 0.5);
   vec3 color = albedo * hemi * 0.78;
