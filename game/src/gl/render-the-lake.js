@@ -50,6 +50,7 @@ export function drawLake(renderer, run, camera, time) {
   gl.uniform1f(shader.uFogNear, 15.5);
   gl.uniform1f(shader.uFogFar, 34);
   gl.uniform3f(shader.uLanternPos, run.renderPos.x, 0.4, run.renderPos.y);
+  gl.uniform1f(shader.uTime, time);
   bindAttrib(gl, shader.aPos, uploaded.pos);
   bindAttrib(gl, shader.aColor, uploaded.col);
   bindAttrib(gl, shader.aNormal, uploaded.nor);

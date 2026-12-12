@@ -27,6 +27,7 @@ uniform vec3 uFogColor;
 uniform float uFogNear;
 uniform float uFogFar;
 uniform vec3 uLanternPos;
+uniform float uTime;
 float hash(vec3 p) {
   return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
@@ -37,9 +38,11 @@ void main() {
   vec3 n = normalize(vNormal);
   vec3 viewDir = normalize(uCamPos - vWorld);
   float dist = distance(uCamPos, vWorld);
-  // Material grain: fine hash noise breaks flat faces into ice/snow texture.
+  // Material texture, two scales: coarse ink-wash blotches under fine
+  // grain, so flat faces read as hand-painted ice, snow and timber.
+  float blotch = 0.9 + 0.2 * hash(floor(vWorld * 2.5));
   float grain = 0.92 + 0.16 * hash(floor(vWorld * 14.0));
-  vec3 albedo = vColor * grain;
+  vec3 albedo = vColor * blotch * grain;
   // Hemisphere ambient: cold sky above, deep ice bounce below.
   vec3 hemi = mix(vec3(0.16, 0.24, 0.38), vec3(0.55, 0.68, 0.88), n.y * 0.5 + 0.5);
   vec3 color = albedo * hemi * 0.78;
@@ -50,16 +53,20 @@ void main() {
   vec3 halfVec = normalize(moonDir + viewDir);
   float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * step(0.5, n.y);
   color += vec3(0.65, 0.8, 1.0) * spec * 0.55;
-  // Rim light: pale edge glow separates walls from the night.
+  // Rim light: aurora-tinted edge glow separates walls from the night.
   float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
-  color += vec3(0.35, 0.55, 0.8) * rim * 0.22;
-  // Lantern point light: warm pool around the skater, physical falloff.
+  color += vec3(0.3, 0.75, 0.65) * rim * 0.26;
+  // Ice sparkle: rare glints on up-facing surfaces as the camera moves.
+  float glint = step(0.985, hash(floor(vWorld * 22.0) + floor(uTime * 2.0))) * step(0.5, n.y);
+  color += vec3(0.9, 0.97, 1.0) * glint * 0.5;
+  // Lantern point light: warm flickering pool around the skater.
   vec3 toLantern = uLanternPos - vWorld;
   float lanternDist = length(toLantern);
-  float falloff = 1.0 / (1.0 + lanternDist * lanternDist * 0.55);
+  float flicker = 0.92 + 0.08 * sin(uTime * 11.0) * sin(uTime * 5.3 + 1.7);
+  float falloff = flicker / (1.0 + lanternDist * lanternDist * 0.42);
   float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
-  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 1.6;
-  color += vec3(1.0, 0.72, 0.38) * falloff * 0.12;
+  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 1.9;
+  color += vec3(1.0, 0.72, 0.38) * falloff * 0.16;
   // Fog, then ACES filmic tone mapping for a graded, expensive frame.
   float fog = smoothstep(uFogNear, uFogFar, dist);
   color = mix(color, uFogColor, fog * 0.58);

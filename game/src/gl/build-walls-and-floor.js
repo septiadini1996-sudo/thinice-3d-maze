@@ -2,7 +2,10 @@ import { addBox } from './box-batch.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
 import { tileAt, WALL } from '../core/tile-grid.js';
 import { stageAt } from '../state/crack-trail.js';
-// Walls rise 0.95 high; the skater is 0.58. Corridors stay low and bright.
+// Walls rise 0.95 high; the skater crown is 0.88. Corridors stay low
+// and bright. Snow caps are muted blue-grey drifts, never uniform
+// white squares: each cap is smaller, thinner, offset and shaded by
+// a per-tile hash, so the wall tops read as wind-packed snow.
 export const WALL_HEIGHT = 0.95;
 export function buildWallsAndFloor(batch, run, view) {
   const { grid } = run;
@@ -13,7 +16,21 @@ export function buildWallsAndFloor(batch, run, view) {
       if (isWall) {
         const vary = ((x * 31 + y * 17) % 7) / 70;
         addBox(batch, x, WALL_HEIGHT / 2, y, 1.0, WALL_HEIGHT, 1.0, shadeColor(PALETTE.wallTop, 0.92 + vary));
-        addBox(batch, x, WALL_HEIGHT + 0.03, y, 0.58, 0.06, 0.58, PALETTE.wallSnow);
+        // drifted cap: hash picks size, offset and shade per tile
+        const h = Math.abs((x * 73856093) ^ (y * 19349663)) % 100 / 100;
+        const h2 = Math.abs((x * 83492791) ^ (y * 2971215073)) % 100 / 100;
+        const capW = 0.34 + h * 0.3;
+        const capD = 0.34 + h2 * 0.3;
+        const offX = (h - 0.5) * 0.34;
+        const offZ = (h2 - 0.5) * 0.34;
+        const capShade = 0.82 + h * 0.18;
+        addBox(batch, x + offX, WALL_HEIGHT + 0.02, y + offZ, capW, 0.045, capD,
+          shadeColor(PALETTE.wallSnow, capShade));
+        // a second smaller drift on some walls breaks the grid rhythm
+        if (h > 0.55) {
+          addBox(batch, x - offX * 1.4, WALL_HEIGHT + 0.015, y - offZ * 1.4,
+            capW * 0.45, 0.035, capD * 0.45, shadeColor(PALETTE.wallSnow, capShade * 0.94));
+        }
       } else {
         const stage = stageAt(run.trail, x, y);
         if (stage >= 3) {

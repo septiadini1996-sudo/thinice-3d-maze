@@ -20,6 +20,7 @@ export function compileProgram(gl) {
     uFogNear: gl.getUniformLocation(program, 'uFogNear'),
     uFogFar: gl.getUniformLocation(program, 'uFogFar'),
     uLanternPos: gl.getUniformLocation(program, 'uLanternPos'),
+    uTime: gl.getUniformLocation(program, 'uTime'),
   };
 }
 function compileOne(gl, kind, source) {
