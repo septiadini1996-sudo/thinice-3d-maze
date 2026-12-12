@@ -29,7 +29,7 @@ check('3 modes', MODES.length === 3);
 check('12 weathers', WEATHERS.length === 12);
 check('12 gear', GEAR.length === 12);
 check('12 events', EVENTS.length === 12);
-check('24 feel effects', feelCount() === 24);
+check('25 feel effects', feelCount() === 25);
 check('skater shorter than walls', SKATER_HEIGHT < WALL_HEIGHT);
 
 // every sampled lake solvable, bot walks route to exit

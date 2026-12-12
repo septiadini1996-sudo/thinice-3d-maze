@@ -16,6 +16,7 @@ import { feelCount } from './feel/feel-registry.js';
 import { MODES, weatherForLake } from './data/catalogue-extras.js';
 import { lerp, easeOutCubic } from './core/clamp-and-lerp.js';
 import { drawFogVignette } from './hud/fog-vignette.js';
+import { traumaShake } from './feel/trauma-shake.js';
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -83,8 +84,9 @@ function frame(now) {
       if (result !== 'wall' && result !== 'water') {
         run.glide = { from, to: { x: run.player.x, y: run.player.y }, t: 0 };
         crackSound(result === 'wrong');
+        if (result === 'wrong') traumaShake.add(0.45);
         if (result === 'exit') chimeSound();
-      } else crackSound(true);
+      } else { crackSound(true); traumaShake.add(0.18); }
     }
     if (run.glide) {
       run.glide.t += dt / 0.19;
@@ -98,7 +100,8 @@ function frame(now) {
   }
   followSkater(camera, run.renderPos, dt);
   clampCamera(camera, run.grid);
-  drawLake(renderer, run, camera, time);
+  const shake = traumaShake.offset(dt, time);
+  drawLake(renderer, run, { x: camera.x + shake.x, y: camera.y + shake.y }, time);
   drawHud(time);
   requestAnimationFrame(frame);
 }

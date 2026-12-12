@@ -22,12 +22,13 @@ import { iceSparkle } from './ice-sparkle.js';
 import { breathCloud } from './breath-cloud.js';
 import { shadowBlob } from './shadow-blob.js';
 import { winConfettiSnow } from './win-confetti-snow.js';
+import { traumaShake } from './trauma-shake.js';
 export const FEEL_EFFECTS = [
   crackGlowPulse, tileTiltCollapse, shardScatter, lanternLightSweep,
   snowfallLayers, skateGlideEase, wallSnowCap, fogBreathing, flagWave,
   scarfTailFlutter, collectibleBob, cameraGlideFollow, deadEndDread,
   wrongTurnSting, gateLanternSway, footprintsInSnow, mountainInkRidges,
   paperGrainPanels, dangerPips, medallionShine, iceSparkle, breathCloud,
-  shadowBlob, winConfettiSnow,
+  shadowBlob, winConfettiSnow, traumaShake,
 ];
 export const feelCount = () => FEEL_EFFECTS.length;

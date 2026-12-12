@@ -1,35 +1,69 @@
 // One lit, fogged shader pair for every solid in the lake.
+// Lighting model (game-forge AAA + threejs-pro, adapted to raw WebGL):
+// hemisphere ambient fill, moon directional with specular ice sheen,
+// lantern point light with physical falloff, ACES filmic tone mapping,
+// procedural material grain so flat faces read as ice, snow and timber.
 export const VERTEX_SHADER = `
 attribute vec3 aPos;
 attribute vec3 aColor;
 attribute vec3 aNormal;
 uniform mat4 uMVP;
-uniform vec3 uCamPos;
 varying vec3 vColor;
 varying vec3 vNormal;
-varying float vDist;
+varying vec3 vWorld;
 void main() {
   vColor = aColor;
   vNormal = aNormal;
-  vDist = distance(uCamPos, aPos);
+  vWorld = aPos;
   gl_Position = uMVP * vec4(aPos, 1.0);
 }`;
 export const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec3 vColor;
 varying vec3 vNormal;
-varying float vDist;
+varying vec3 vWorld;
+uniform vec3 uCamPos;
 uniform vec3 uFogColor;
 uniform float uFogNear;
 uniform float uFogFar;
 uniform vec3 uLanternPos;
+float hash(vec3 p) {
+  return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
 void main() {
-  vec3 lightDir = normalize(vec3(-0.45, 0.8, 0.35));
-  float diffuse = 0.55 + 0.45 * max(dot(normalize(vNormal), lightDir), 0.0);
-  vec3 color = vColor * diffuse;
-  float lantern = clamp(1.6 - vDist * 0.12, 0.0, 0.35);
-  color += vec3(1.0, 0.72, 0.38) * lantern * 0.25;
-  float fog = smoothstep(uFogNear, uFogFar, vDist);
+  vec3 n = normalize(vNormal);
+  vec3 viewDir = normalize(uCamPos - vWorld);
+  float dist = distance(uCamPos, vWorld);
+  // Material grain: fine hash noise breaks flat faces into ice/snow texture.
+  float grain = 0.92 + 0.16 * hash(floor(vWorld * 14.0));
+  vec3 albedo = vColor * grain;
+  // Hemisphere ambient: cold sky above, deep ice bounce below.
+  vec3 hemi = mix(vec3(0.16, 0.24, 0.38), vec3(0.55, 0.68, 0.88), n.y * 0.5 + 0.5);
+  vec3 color = albedo * hemi * 0.78;
+  // Moon directional: cool key light with specular sheen on up-facing ice.
+  vec3 moonDir = normalize(vec3(-0.45, 0.8, 0.35));
+  float diffuse = max(dot(n, moonDir), 0.0);
+  color += albedo * vec3(0.75, 0.85, 1.05) * diffuse * 0.52;
+  vec3 halfVec = normalize(moonDir + viewDir);
+  float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * step(0.5, n.y);
+  color += vec3(0.65, 0.8, 1.0) * spec * 0.55;
+  // Rim light: pale edge glow separates walls from the night.
+  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+  color += vec3(0.35, 0.55, 0.8) * rim * 0.22;
+  // Lantern point light: warm pool around the skater, physical falloff.
+  vec3 toLantern = uLanternPos - vWorld;
+  float lanternDist = length(toLantern);
+  float falloff = 1.0 / (1.0 + lanternDist * lanternDist * 0.55);
+  float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
+  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 1.6;
+  color += vec3(1.0, 0.72, 0.38) * falloff * 0.12;
+  // Fog, then ACES filmic tone mapping for a graded, expensive frame.
+  float fog = smoothstep(uFogNear, uFogFar, dist);
   color = mix(color, uFogColor, fog * 0.58);
+  color = aces(color * 0.86);
+  color = pow(color, vec3(0.92));
   gl_FragColor = vec4(color, 1.0);
 }`;
