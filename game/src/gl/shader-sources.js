@@ -30,6 +30,6 @@ void main() {
   float lantern = clamp(1.6 - vDist * 0.12, 0.0, 0.35);
   color += vec3(1.0, 0.72, 0.38) * lantern * 0.25;
   float fog = smoothstep(uFogNear, uFogFar, vDist);
-  color = mix(color, uFogColor, fog * 0.82);
+  color = mix(color, uFogColor, fog * 0.58);
   gl_FragColor = vec4(color, 1.0);
 }`;

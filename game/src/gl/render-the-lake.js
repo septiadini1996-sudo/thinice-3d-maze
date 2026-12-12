@@ -7,6 +7,7 @@ import { buildSkater } from './build-the-skater.js';
 import { buildEntranceGate, buildExitFlag } from './build-gate-and-flag.js';
 import { buildCracks, buildCollectibles } from './build-cracks-that-collapse.js';
 import { buildMountains, buildSnow } from './build-snow-and-mountains.js';
+import { buildSnowfield, buildPines } from './build-snowfield-and-pines.js';
 import { cameraEye, viewBounds } from './camera-that-follows.js';
 import { exitIsSeen } from '../state/fog-of-the-lake.js';
 import { buildMoon } from './moon-in-the-sky.js';
@@ -28,7 +29,9 @@ export function drawLake(renderer, run, camera, time) {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const batch = makeBatch();
   buildMoon(batch, run.grid);
+  buildSnowfield(batch, run.grid);
   buildMountains(batch, run.grid);
+  buildPines(batch, run.grid);
   buildWallsAndFloor(batch, run, viewBounds(camera, run.grid));
   buildCracks(batch, run, time);
   buildCollectibles(batch, run, time);
@@ -44,8 +47,8 @@ export function drawLake(renderer, run, camera, time) {
   gl.uniformMatrix4fv(shader.uMVP, false, multiply(proj, view));
   gl.uniform3fv(shader.uCamPos, eye);
   gl.uniform3fv(shader.uFogColor, PALETTE.fog);
-  gl.uniform1f(shader.uFogNear, 13.5);
-  gl.uniform1f(shader.uFogFar, 24);
+  gl.uniform1f(shader.uFogNear, 15.5);
+  gl.uniform1f(shader.uFogFar, 34);
   gl.uniform3f(shader.uLanternPos, run.renderPos.x, 0.4, run.renderPos.y);
   bindAttrib(gl, shader.aPos, uploaded.pos);
   bindAttrib(gl, shader.aColor, uploaded.col);
