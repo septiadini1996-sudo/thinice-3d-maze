@@ -4,6 +4,8 @@ import { directionNamed } from './core/four-directions.js';
 import { makeRenderer, drawLake } from './gl/render-the-lake.js';
 import { makeCamera, followSkater, clampCamera } from './gl/camera-that-follows.js';
 import { drawBanner } from './hud/decision-banner.js';
+import { drawRushOrLoop } from './hud/rush-or-loop-panel.js';
+import { rushOrLoop } from './plan/rush-or-loop-decision.js';
 import { drawMinimap } from './hud/minimap-that-fills.js';
 import { drawLedger, drawToolsAndFooter, drawMessage } from './hud/lake-ledger-panel.js';
 import { drawAtlas } from './hud/atlas-menu.js';
@@ -57,7 +59,13 @@ function queueMove(dir) {
 }
 bindInput({
   move: queueMove,
-  confirm: () => { if (screen === 'menu') restart(lake); },
+  confirm: () => {
+    if (screen === 'menu') restart(lake);
+    else if (screen === 'play') { const d = rushOrLoop(run); if (d.rushDir) queueMove(d.rushDir); }
+  },
+  loop: () => {
+    if (screen === 'play') { const d = rushOrLoop(run); if (d.loopDir) queueMove(d.loopDir); }
+  },
   map: () => { if (screen === 'play') screen = 'map'; else if (screen === 'map') screen = 'play'; },
   restart: () => restart(lake),
   next: () => restart(Math.min(144, lake + 1)),
@@ -122,6 +130,7 @@ function drawHud(time) {
   drawBanner(hud, run, w, time);
   drawMinimap(hud, run, w);
   drawToolsAndFooter(hud, run, w, h);
+  drawRushOrLoop(hud, run, w, h);
   drawMessage(hud, run, w, h);
   if (screen === 'map') drawFullMap(hud, run, w, h);
   if (run.finished) drawWon(hud, run, w, h);

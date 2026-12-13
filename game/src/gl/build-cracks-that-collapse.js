@@ -1,13 +1,8 @@
 import { addBox, addQuad } from './box-batch.js';
 import { addEllipsoid, addCapsule, addGradientDisc } from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
-// Stage 5: one connected fissure, not a web per tile. The split
-// runs through the centres of the tiles she actually skated, in
-// the order she skated them, jagged at every joint. Fresh ice
-// near her blades is a thin white hairline; older ice behind her
-// widens, glows amber, then gives way to tilting shards and open
-// water. The eye follows one torn line chasing her, which is
-// the whole mechanic in a single still frame.
+// One connected fissure through skated tiles: hairline near
+// blades, amber widening behind, shards, open water.
 export function buildCracks(batch, run, time) {
   const pts = [];
   for (const p of run.trail.trail) {

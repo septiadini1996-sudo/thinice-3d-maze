@@ -1,10 +1,5 @@
-// The keeper, caught mid-glide. She leans into her direction of
-// travel, one leg driving under her and the other trailing long
-// behind, scarf streaming, lantern arm reached out ahead of her
-// body. Nothing on her is a centred ring: head, hat, pompom,
-// buttons and lantern all sit off-axis, so from the tilted camera
-// she reads as a skating figure, never as a target. Crown stays
-// below the 0.95 wall height; feet and blades stay on the ice.
+// Keeper mid-glide: lean, stride, streaming scarf, lantern arm
+// ahead, all off-axis. Crown below wall, blades on ice.
 import {
   addEllipsoid, addCapsule, addLathe, addRing, addGradientDisc,
 } from './rounded-primitives.js';

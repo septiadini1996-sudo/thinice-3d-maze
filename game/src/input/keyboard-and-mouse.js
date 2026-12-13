@@ -1,5 +1,5 @@
 import { DIRECTIONS } from '../core/four-directions.js';
-// Keyboard arrows/WASD, tool keys, map/restart/next; click a neighbour tile.
+// Keyboard arrows/WASD, tool keys, map/restart/next, ENTER rush, L loop.
 export function bindInput(handlers) {
   window.addEventListener('keydown', (event) => {
     const key = event.key;
@@ -7,6 +7,7 @@ export function bindInput(handlers) {
       DIRECTIONS[['w', 'd', 's', 'a'].indexOf(key.toLowerCase())];
     if (dir) { event.preventDefault(); handlers.move(dir); return; }
     if (key === 'Enter') handlers.confirm();
+    else if (key.toLowerCase() === 'l') handlers.loop();
     else if (key.toLowerCase() === 'm') handlers.map();
     else if (key.toLowerCase() === 'r') handlers.restart();
     else if (key.toLowerCase() === 'n') handlers.next();

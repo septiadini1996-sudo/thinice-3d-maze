@@ -1,9 +1,4 @@
-// Rounded solids with smooth normals, so figures read as layered
-// bodies instead of stacked cubes. Every primitive writes into the
-// same batch as the boxes: positions, colours, normals, one draw.
-// Pixel depth comes from the smooth normal field: the shader's moon
-// diffuse, hemisphere fill and rim light grade across each curve,
-// and concentric discs fade shadows and glow pools edge to edge.
+// Rounded solids, smooth normals, one batch with the boxes.
 const norm = (v) => {
   const l = Math.hypot(v[0], v[1], v[2]) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];

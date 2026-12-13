@@ -19,6 +19,7 @@ import { intentLine } from '../game/src/plan/ice-intent-next-then.js';
 import { depthTotal } from '../game/src/plan/depth-you-can-count.js';
 import { snapIntoPlace } from '../game/src/feel/skater-snaps-into-place.js';
 import { stageShot } from '../game/src/scenes/stage-the-shots.js';
+import { rushOrLoop } from '../game/src/plan/rush-or-loop-decision.js';
 
 let passed = 0, failed = 0;
 const check = (name, ok) => { if (ok) { passed++; } else { failed++; console.log('FAIL', name); } };
@@ -97,6 +98,13 @@ check('shots sync one run',
   && coverRun.seconds < mapRun.seconds && mapRun.seconds < wonRun.seconds
   && mapFilledPercent(coverRun.explored) <= mapFilledPercent(mapRun.explored)
   && mapFilledPercent(mapRun.explored) <= mapFilledPercent(wonRun.explored));
+
+// rush-or-loop decision priced from real BFS at the cover staging
+const decision = rushOrLoop(coverRun);
+check('rush is 4 tiles at cover', decision.rush === 4);
+check('loop detours 20 tiles for a shell', decision.loopTiles === 20 && decision.loopKind === 'shell');
+check('loop extra and bonus counted', decision.extra === 16 && decision.bonus === 90);
+check('decision directions exist', !!decision.rushDir && !!decision.loopDir);
 
 console.log('selftest ' + passed + '/' + (passed + failed));
 process.exit(failed ? 1 : 0);

@@ -3,8 +3,10 @@ import { tileAt, ICE } from '../core/tile-grid.js';
 import { mapFilledPercent } from '../state/map-that-fills.js';
 import { exitIsSeen } from '../state/fog-of-the-lake.js';
 // Minimap fills with explored ice; exit appears only once seen.
+// Round 11 stage 4: minimap slimmed 218x168 -> 196x146; the
+// filled percent and flag marker stay, the ice gains room.
 export function drawMinimap(ctx, run, width) {
-  const w = 218, h = 168, x = width - w - 16, y = 14;
+  const w = 196, h = 146, x = width - w - 14, y = 12;
   creamPanel(ctx, x, y, w, h);
   ctx.fillStyle = '#0f5b63';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';

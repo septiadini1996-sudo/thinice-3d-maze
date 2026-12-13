@@ -15,9 +15,13 @@ near. The camera follows the keeper over walls taller than she is.
 - Map fills as you go; every run timed and counted
 - PLAN preview prints the next step's cost; ICE INTENT forecasts
   NEXT crack, THEN collapse; codex counts 975 things on the ice
+- RUSH OR LOOP: one decision, two priced choices — ENTER rushes
+  the flag, L loops for the nearest shell or star, both counted
+  in tiles, seconds and score from the real route
 - Every lake proven beatable by the solver in the selftest
 
 Play: open `game/index.html` through any static server.
-Arrows/WASD skate, 1-4 tools, M map, R restart, N next lake.
+Arrows/WASD skate, 1-4 tools, M map, R restart, N next lake,
+ENTER rush, L loop.
 
 Built for make.fun: https://make.fun/bounty/best-maze-game-20261212-1200
