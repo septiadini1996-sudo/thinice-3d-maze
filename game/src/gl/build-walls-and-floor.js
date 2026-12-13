@@ -13,14 +13,27 @@ export function buildWallsAndFloor(batch, run, view) {
   for (let y = view.y0; y <= view.y1; y++) {
     for (let x = view.x0; x <= view.x1; x++) {
       if (x < -1 || y < -1 || x > grid.width || y > grid.height) continue;
-      if (wallAt(x, y)) buildWall(batch, x, y, wallAt);
+      if (wallAt(x, y)) buildWall(batch, x, y, wallAt, foregroundCut(run, x, y));
       else buildFloor(batch, run, x, y, wallAt);
     }
   }
 }
-function buildWall(batch, x, y, wallAt) {
+// Round 10 stage 5: foreground cutaway. The south wall row
+// between camera and skater sank her legs and coat hem behind
+// blue ice; walls just south of her now stand at a sixth of
+// their height (the next row at two fifths), so her stride,
+// blades and shadow pool stay in the frame. Maze logic,
+// heights elsewhere and the fog rule are untouched.
+function foregroundCut(run, x, y) {
+  const pos = run.renderPos || run.player;
+  const dy = y - pos.y, dx = Math.abs(x - pos.x);
+  if (dy < 0.55 || dx > 2.7) return 1;
+  const row = dy < 1.55 ? 0.15 : dy < 2.55 ? 0.38 : 1;
+  return dx > 1.7 ? row + (1 - row) * (dx - 1.7) : row;
+}
+function buildWall(batch, x, y, wallAt, cut = 1) {
   const h = hash2(x, y, 1), h2 = hash2(x, y, 2), h3 = hash2(x, y, 3);
-  const topY = WALL_HEIGHT + (h3 > 0.72 ? (h3 - 0.72) * 0.45 : h * 0.03);
+  const topY = (WALL_HEIGHT + (h3 > 0.72 ? (h3 - 0.72) * 0.45 : h * 0.03)) * cut;
   const patch = hash2(Math.floor(x / 2), Math.floor(y / 2), 21);
   const patch2 = hash2(Math.floor((x + 1) / 3), Math.floor(y / 2), 22);
   addBox(batch, x, topY / 2, y, 1.0, topY, 1.0,
@@ -28,19 +41,19 @@ function buildWall(batch, x, y, wallAt) {
       0.2 + patch * 0.55 + h * 0.18), 0.9 + patch2 * 0.16 + h2 * 0.05));
   const ledgeA = shadeColor(PALETTE.wallBand, 0.8 + h * 0.25);
   const ledgeB = shadeColor(PALETTE.wallDeep, 1.15 + h2 * 0.3);
-  if (!wallAt(x, y + 1)) {
+  if (cut > 0.9 && !wallAt(x, y + 1)) {
     addBox(batch, x, 0.30, y + 0.505, 1.0, 0.07, 0.05, ledgeA);
     addBox(batch, x, 0.63, y + 0.5, 1.0, 0.06, 0.04, ledgeB);
   }
-  if (!wallAt(x, y - 1)) {
+  if (cut > 0.9 && !wallAt(x, y - 1)) {
     addBox(batch, x, 0.30, y - 0.505, 1.0, 0.07, 0.05, shadeColor(ledgeA, 0.8));
     addBox(batch, x, 0.63, y - 0.5, 1.0, 0.06, 0.04, shadeColor(ledgeB, 0.8));
   }
-  if (!wallAt(x + 1, y)) {
+  if (cut > 0.9 && !wallAt(x + 1, y)) {
     addBox(batch, x + 0.505, 0.30, y, 0.05, 0.07, 1.0, shadeColor(ledgeA, 0.92));
     addBox(batch, x + 0.5, 0.63, y, 0.04, 0.06, 1.0, shadeColor(ledgeB, 0.92));
   }
-  if (!wallAt(x - 1, y)) {
+  if (cut > 0.9 && !wallAt(x - 1, y)) {
     addBox(batch, x - 0.505, 0.30, y, 0.05, 0.07, 1.0, shadeColor(ledgeA, 0.72));
     addBox(batch, x - 0.5, 0.63, y, 0.04, 0.06, 1.0, shadeColor(ledgeB, 0.72));
   }
@@ -67,10 +80,10 @@ function buildWall(batch, x, y, wallAt) {
       shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallSnow, 0.3),
         0.52 + h2 * 0.08), 9, 4);
   }
-  if (!wallAt(x, y + 1)) { icicles(batch, x, y, 'south', h, topY); facePanel(batch, x, y, 'south', h2); }
-  if (!wallAt(x + 1, y)) { icicles(batch, x, y, 'east', h2, topY); facePanel(batch, x, y, 'east', h3); }
-  if (!wallAt(x, y - 1)) icicles(batch, x, y, 'north', h3, topY);
-  if (!wallAt(x - 1, y)) icicles(batch, x, y, 'west', h, topY);
+  if (cut > 0.9 && !wallAt(x, y + 1)) { icicles(batch, x, y, 'south', h, topY); facePanel(batch, x, y, 'south', h2); }
+  if (cut > 0.9 && !wallAt(x + 1, y)) { icicles(batch, x, y, 'east', h2, topY); facePanel(batch, x, y, 'east', h3); }
+  if (cut > 0.9 && !wallAt(x, y - 1)) icicles(batch, x, y, 'north', h3, topY);
+  if (cut > 0.9 && !wallAt(x - 1, y)) icicles(batch, x, y, 'west', h, topY);
   const bank = (bx, bz, rx, rz, seed) => {
     addGradientDisc(batch, bx, 0.014, bz, rx * 1.25, rz * 1.5,
       [0.3, 0.5, 0.68], PALETTE.corridor, 4, 12);

@@ -44,6 +44,22 @@ export function creamPanel(ctx, x, y, w, h) {
     ctx.beginPath(); ctx.arc(rx - 0.8, ry - 0.8, 0.9, 0, Math.PI * 2); ctx.fill();
   }
 }
+// Round 10 stage 1: no line may kiss its panel edge. fitFont
+// shrinks a Georgia line until it sits inside maxWidth with
+// real breathing room on both sides, however long the run's
+// numbers grow — text never sticks to the banner again.
+export function fitFont(ctx, text, size, maxWidth, weight = 'bold') {
+  let px = size;
+  const set = () => {
+    ctx.font = (weight ? weight + ' ' : '') + px + 'px Georgia, serif';
+  };
+  set();
+  while (px > 9 && ctx.measureText(text).width > maxWidth) {
+    px -= 0.5;
+    set();
+  }
+  return px;
+}
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);

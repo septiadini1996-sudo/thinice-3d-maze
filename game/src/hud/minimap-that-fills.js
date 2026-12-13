@@ -1,4 +1,4 @@
-import { creamPanel } from './cream-panel.js';
+import { creamPanel, fitFont } from './cream-panel.js';
 import { tileAt, ICE } from '../core/tile-grid.js';
 import { mapFilledPercent } from '../state/map-that-fills.js';
 import { exitIsSeen } from '../state/fog-of-the-lake.js';
@@ -7,10 +7,10 @@ export function drawMinimap(ctx, run, width) {
   const w = 218, h = 168, x = width - w - 16, y = 14;
   creamPanel(ctx, x, y, w, h);
   ctx.fillStyle = '#0f5b63';
-  ctx.font = 'bold 13px Georgia, serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText('MAP FILLS AS YOU GO', x + 12, y + 16);
-  const gx = x + 12, gy = y + 28, gw = w - 24, gh = h - 58;
+  fitFont(ctx, 'MAP FILLS AS YOU GO', 12.5, w - 36);
+  ctx.fillText('MAP FILLS AS YOU GO', x + 18, y + 17);
+  const gx = x + 18, gy = y + 30, gw = w - 36, gh = h - 62;
   const cw = gw / run.grid.width, ch = gh / run.grid.height;
   ctx.fillStyle = '#e9dfc6'; ctx.fillRect(gx, gy, gw, gh);
   for (let ty = 0; ty < run.grid.height; ty++) for (let tx = 0; tx < run.grid.width; tx++) {
@@ -46,6 +46,7 @@ export function drawMinimap(ctx, run, width) {
   ctx.fill();
   ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = '#3a2a18';
-  ctx.font = 'bold 15px Georgia, serif';
-  ctx.fillText('MAP ' + mapFilledPercent(run.explored) + '% FILLED', x + 12, y + h - 14);
+  const filledLine = 'MAP ' + mapFilledPercent(run.explored) + '% FILLED';
+  fitFont(ctx, filledLine, 14.5, w - 36);
+  ctx.fillText(filledLine, x + 18, y + h - 15);
 }

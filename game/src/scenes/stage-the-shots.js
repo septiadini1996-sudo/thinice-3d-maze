@@ -21,8 +21,10 @@ export function stageShot(run, shot) {
   run.renderPos = { x: run.player.x, y: run.player.y };
   // Lead the camera east on the cover so skater and exit flag
   // share the frame: skater left, flag right, cracks behind.
-  run.cameraLead = shot === 'cover' ? { x: 1.5, y: -0.7 }
-    : shot === 'map' ? { x: 0.8, y: -0.5 }
+  // Round 10 stage 7: lead eased north less, so she sits
+  // higher in the cover frame with floor under her blades.
+  run.cameraLead = shot === 'cover' ? { x: 1.5, y: -0.4 }
+    : shot === 'map' ? { x: 0.8, y: -0.35 }
     : { x: 0, y: 0 };
   if (shot === 'won') run.finished = true;
   return shot === 'map' ? 'map' : 'play';

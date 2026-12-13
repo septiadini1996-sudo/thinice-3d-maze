@@ -1,4 +1,4 @@
-import { creamPanel, keyCap } from './cream-panel.js';
+import { creamPanel, keyCap, fitFont } from './cream-panel.js';
 import { formatClock } from '../core/format-the-clock.js';
 // Top-left ledger: lake, reach, timed and counted run.
 export function drawLedger(ctx, run) {
@@ -8,16 +8,21 @@ export function drawLedger(ctx, run) {
   ctx.font = 'bold 13px Georgia, serif';
   ctx.fillText('THINICE', 30, 32);
   ctx.fillStyle = '#3a2a18';
-  ctx.font = 'bold 30px Georgia, serif';
-  ctx.fillText('LAKE ' + run.lake + ' of 144', 30, 60);
-  ctx.font = '13px Georgia, serif';
+  const lakeLine = 'LAKE ' + run.lake + ' of 144';
+  fitFont(ctx, lakeLine, 29, 216);
+  ctx.fillText(lakeLine, 32, 60);
   ctx.fillStyle = '#0f5b63';
-  ctx.fillText(run.info.reach.name + ' · ' + run.type.name.toLowerCase() + ' channels', 30, 84);
-  // Round 7 stage 6: the timed-and-counted line struck bigger —
-  // time, steps and wrong turns are criterion-1 evidence.
+  const reachLine = run.info.reach.name + ' · ' + run.type.name.toLowerCase() + ' channels';
+  fitFont(ctx, reachLine, 12.5, 216, '');
+  ctx.fillText(reachLine, 32, 84);
+  // Round 10 stage 2: the timed-and-counted line fitted inside
+  // the ledger with padding both sides — WRONG 5 was clipped
+  // by the panel edge on the cover frame.
   ctx.fillStyle = '#3a2a18';
-  ctx.font = 'bold 14.5px Georgia, serif';
-  ctx.fillText('TIME ' + formatClock(run.seconds) + ' · STEPS ' + run.steps + ' · WRONG ' + run.wrongTurns, 26, 103);
+  const timedLine = 'TIME ' + formatClock(run.seconds)
+    + ' · STEPS ' + run.steps + ' · WRONG ' + run.wrongTurns;
+  fitFont(ctx, timedLine, 14, 216);
+  ctx.fillText(timedLine, 32, 103);
 }
 // Bottom-left tools in hand, bottom-centre keycaps, catalogue footer.
 export function drawToolsAndFooter(ctx, run, width, height) {
@@ -54,9 +59,10 @@ export function drawToolsAndFooter(ctx, run, width, height) {
   ctx.fillStyle = 'rgba(10,32,48,0.92)';
   ctx.fillRect(0, height - 34, width, 34);
   ctx.fillStyle = '#fdf6e3';
-  ctx.font = 'bold 14.5px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('144 lakes · 12 reaches, each harder for a reason · 12 maze types · 12 tools · 360 shells · 360 stars · 36 badges · 3 modes · every lake proven beatable', width / 2, height - 17);
+  const catalogueLine = '144 lakes · 12 reaches, each harder for a reason · 12 maze types · 12 tools · 360 shells · 360 stars · 36 badges · 3 modes · every lake proven beatable';
+  fitFont(ctx, catalogueLine, 14, width - 72);
+  ctx.fillText(catalogueLine, width / 2, height - 17);
   ctx.textAlign = 'left';
 }
 export function drawMessage(ctx, run, width, height) {

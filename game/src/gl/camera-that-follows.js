@@ -7,11 +7,11 @@ export function followSkater(camera, target, dt) {
   camera.y = lerp(camera.y, target.y, speed);
 }
 export function cameraEye(camera) {
-  // Round 8 stage 1: tilt lowered hard (8.4 high/3.1 south ->
-  // 7.0/4.6) so the keeper reads as a skating figure with a
-  // face, scarf and lantern, wall faces gain depth, and the
-  // flag stands against the sky instead of lying on a plan.
-  return [camera.x, 8.0, camera.y + 3.6];
+  // Round 10 stage 6: a touch steeper again (8.0/3.6 ->
+  // 8.45/3.15) so the eye clears the cut south wall and her
+  // blades land on visible ice, while the tilt still reads
+  // as a figure skating, not a plan from directly above.
+  return [camera.x, 8.45, camera.y + 3.15];
 }
 export function viewBounds(camera, grid) {
   return {
