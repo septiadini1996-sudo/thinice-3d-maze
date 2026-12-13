@@ -10,7 +10,13 @@ import { PALETTE, shadeColor } from './lake-palette.js';
 // silhouette curves, and smooth normals grade the light pixel by
 // pixel across each surface. Crown 0.89, below the 0.95 walls; feet
 // planted on the corridor floor, shadow pooled beneath.
-export const SKATER_HEIGHT = 0.89;
+export const SKATER_HEIGHT = 0.93;
+// Stage 4: the figure is stamped 15% wider and 4.5% taller than
+// authored, so she reads large from the tilted camera; crown
+// 0.89 x 1.045 = 0.93 still stays below the 0.95 lowest wall, and
+// the widened coat (0.75 x 1.15 = 0.86) still fits one corridor.
+const SKATER_WIDE = 1.15;
+const SKATER_TALL = 1.045;
 // Geometry cache: the rounded figure is rebuilt only for a new
 // facing or bob step (32 per stride cycle), then stamped into the
 // frame batch at the skater's position. Full curves, frame-cheap.
@@ -26,8 +32,9 @@ export function buildSkater(batch, pos, facing, bobPhase) {
   }
   const positions = template.positions.slice();
   for (let i = 0; i < positions.length; i += 3) {
-    positions[i] += pos.x;
-    positions[i + 2] += pos.y;
+    positions[i] = pos.x + positions[i] * SKATER_WIDE;
+    positions[i + 1] *= SKATER_TALL;
+    positions[i + 2] = pos.y + positions[i + 2] * SKATER_WIDE;
   }
   batch.positions = batch.positions.concat(positions);
   batch.colors = batch.colors.concat(template.colors);

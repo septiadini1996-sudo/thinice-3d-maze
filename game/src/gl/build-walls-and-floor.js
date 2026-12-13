@@ -30,8 +30,14 @@ function buildWall(batch, x, y, wallAt) {
   // reads as built ice, never a flat tiled grid. Every top element
   // follows topY; the skater crown stays below the lowest wall.
   const topY = WALL_HEIGHT + (h3 > 0.72 ? (h3 - 0.72) * 0.45 : h * 0.03);
+  // Stage 3: tone is hashed over 2x2 patches, not per tile, so
+  // colour drifts across the wall field in broad weather fronts
+  // instead of checkerboarding block by block.
+  const patch = hash2(Math.floor(x / 2), Math.floor(y / 2), 21);
+  const patch2 = hash2(Math.floor((x + 1) / 3), Math.floor(y / 2), 22);
   addBox(batch, x, topY / 2, y, 1.0, topY, 1.0,
-    shadeColor(mixColor(PALETTE.wallDeep, PALETTE.wallTop, 0.35 + h * 0.5), 0.94 + h2 * 0.12));
+    shadeColor(mixColor(PALETTE.wallDeep, PALETTE.wallTop,
+      0.2 + patch * 0.55 + h * 0.18), 0.9 + patch2 * 0.16 + h2 * 0.05));
   // Tower capstone: the tallest blocks carry a smaller raised cap.
   if (h3 > 0.86) {
     addBox(batch, x + (h - 0.5) * 0.16, topY + 0.045, y + (h2 - 0.5) * 0.16,
@@ -39,25 +45,51 @@ function buildWall(batch, x, y, wallAt) {
     addEllipsoid(batch, x + (h - 0.5) * 0.16, topY + 0.1, y + (h2 - 0.5) * 0.16,
       0.2, 0.035, 0.17, shadeColor(PALETTE.wallSnow, 0.82), 8, 5);
   }
-  // Strata ledges: thin shelves that catch light on every side face.
-  addBox(batch, x, 0.30, y, 1.03, 0.07, 1.03, shadeColor(PALETTE.wallBand, 0.8 + h * 0.25));
-  addBox(batch, x, 0.63, y, 1.02, 0.06, 1.02, shadeColor(PALETTE.wallDeep, 1.15 + h2 * 0.3));
-  // Stage 2: top panel sunk inside a frost rim, like a frozen tray.
-  addBox(batch, x, topY + 0.012, y, 0.84, 0.035, 0.84,
-    shadeColor(mixColor(PALETTE.wallTop, PALETTE.wallBand, h3), 0.9 + h * 0.2));
-  // Bevel light: south and east rims catch the moon, north and west
-  // fall dim, so every block reads as a raised solid, not a tile.
+  // Stage 3: strata ledges only on corridor-facing sides, as thin
+  // side shelves — a ledge ring around every block drew the grid.
+  const ledgeA = shadeColor(PALETTE.wallBand, 0.8 + h * 0.25);
+  const ledgeB = shadeColor(PALETTE.wallDeep, 1.15 + h2 * 0.3);
+  if (!wallAt(x, y + 1)) {
+    addBox(batch, x, 0.30, y + 0.505, 1.0, 0.07, 0.05, ledgeA);
+    addBox(batch, x, 0.63, y + 0.5, 1.0, 0.06, 0.04, ledgeB);
+  }
+  if (!wallAt(x, y - 1)) {
+    addBox(batch, x, 0.30, y - 0.505, 1.0, 0.07, 0.05, shadeColor(ledgeA, 0.8));
+    addBox(batch, x, 0.63, y - 0.5, 1.0, 0.06, 0.04, shadeColor(ledgeB, 0.8));
+  }
+  if (!wallAt(x + 1, y)) {
+    addBox(batch, x + 0.505, 0.30, y, 0.05, 0.07, 1.0, shadeColor(ledgeA, 0.92));
+    addBox(batch, x + 0.5, 0.63, y, 0.04, 0.06, 1.0, shadeColor(ledgeB, 0.92));
+  }
+  if (!wallAt(x - 1, y)) {
+    addBox(batch, x - 0.505, 0.30, y, 0.05, 0.07, 1.0, shadeColor(ledgeA, 0.72));
+    addBox(batch, x - 0.5, 0.63, y, 0.04, 0.06, 1.0, shadeColor(ledgeB, 0.72));
+  }
+  // Stage 2: the sunken top panel is irregular now — a third of
+  // walls carry none, the rest vary widely in size and offset, so
+  // no two neighbouring tops repeat the same square.
+  if (h2 > 0.34) {
+    addBox(batch, x + (h - 0.5) * 0.22, topY + 0.012, y + (h3 - 0.5) * 0.22,
+      0.55 + h3 * 0.38, 0.035, 0.5 + h * 0.42,
+      shadeColor(mixColor(PALETTE.wallTop, PALETTE.wallBand, h3), 0.88 + h * 0.22));
+  }
+  // Stage 1: frost rim only where the wall meets a corridor (or a
+  // much lower neighbour). Interior seams between wall blocks get
+  // no rim at all, so wall runs merge into one ice mass and only
+  // the corridor edge is outlined — the grid rhythm is gone.
   const rimLit = shadeColor(PALETTE.frost, 0.78 + h2 * 0.16);
   const rimDim = shadeColor(PALETTE.frost, 0.42 + h2 * 0.12);
-  addBox(batch, x, topY + 0.02, y - 0.465, 1.0, 0.05, 0.07, rimDim);
-  addBox(batch, x, topY + 0.02, y + 0.465, 1.0, 0.05, 0.07, rimLit);
-  addBox(batch, x - 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimDim);
-  addBox(batch, x + 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimLit);
-  // Inner panel step: a second sunken field offset by hash, breaking
-  // the uniform square rhythm across the wall field.
-  addBox(batch, x + (h - 0.5) * 0.18, topY + 0.03, y + (h2 - 0.5) * 0.18,
-    0.52 + h3 * 0.2, 0.022, 0.52 + h * 0.2,
-    shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallTop, h), 0.92 + h2 * 0.18));
+  if (!wallAt(x, y - 1)) addBox(batch, x, topY + 0.02, y - 0.465, 1.0, 0.05, 0.07, rimDim);
+  if (!wallAt(x, y + 1)) addBox(batch, x, topY + 0.02, y + 0.465, 1.0, 0.05, 0.07, rimLit);
+  if (!wallAt(x - 1, y)) addBox(batch, x - 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimDim);
+  if (!wallAt(x + 1, y)) addBox(batch, x + 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimLit);
+  // Inner panel step on only some walls, strongly offset, so the
+  // eye cannot lock onto a repeating square-in-square pattern.
+  if (h > 0.45) {
+    addBox(batch, x + (h - 0.5) * 0.34, topY + 0.03, y + (h2 - 0.5) * 0.34,
+      0.34 + h3 * 0.34, 0.022, 0.3 + h * 0.38,
+      shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallTop, h), 0.9 + h2 * 0.2));
+  }
   // Stage 3: snow as a clustered drift — three shrinking, offset
   // mounds — never one flat grey rectangle.
   const dx = (h - 0.5) * 0.44, dz = (h2 - 0.5) * 0.44;
@@ -68,7 +100,10 @@ function buildWall(batch, x, y, wallAt) {
     shadeColor(mixColor(PALETTE.frost, PALETTE.wallSnow, 0.4), shade), 8, 5);
   // Sparse and low: a third of walls stay bare glacier, the rest
   // carry one small blue-white drift, never a uniform white blob.
-  if (h3 > 0.32) drift(dx, dz, 0.12 + h * 0.08, 0.1 + h2 * 0.07, 0.02, 0.7 + h2 * 0.1);
+  // Stage 2: the main drift is elongated and pushed toward a tile
+  // edge so it spills across the seam into the neighbouring block,
+  // stitching wall runs together instead of decorating each square.
+  if (h3 > 0.45) drift(dx * 1.5, dz * 0.7, 0.15 + h * 0.1, 0.07 + h2 * 0.05, 0.02, 0.6 + h2 * 0.08);
   if (h3 > 0.62) drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55,
     0.08 + h2 * 0.05, 0.07 + h * 0.05, 0.034, 0.78 + h * 0.05);
   if (h3 > 0.8) drift(-dx * 1.25, -dz * 1.15, 0.09, 0.07, 0.018, 0.66);
@@ -76,8 +111,8 @@ function buildWall(batch, x, y, wallAt) {
   const cx = h > 0.5 ? 0.4 : -0.4, cz = h2 > 0.5 ? 0.4 : -0.4;
   if (h > 0.4) addEllipsoid(batch, x + cx, topY + 0.018, y + cz, 0.09, 0.028, 0.09,
     shadeColor(PALETTE.frost, 0.68 + h3 * 0.12), 7, 4);
-  // diagonal frost inlay across the top panel, hash-angled
-  const ia = h * Math.PI, ir = 0.3;
+  // diagonal frost inlay on only half the tops, hash-angled
+  const ia = h * Math.PI, ir = h2 > 0.5 ? 0.34 : 0;
   const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
   addQuad(batch, [
     [x - idx - idz * 0.12, topY + 0.032, y - idz + idx * 0.12],
@@ -153,11 +188,13 @@ function buildFloor(batch, run, x, y, wallAt) {
     return;
   }
   const h = hash2(x, y, 5), h2 = hash2(x, y, 6), h3 = hash2(x, y, 7);
-  // Stage 5: grouted tile with a lighter heart, tonal hash not checker.
+  // Stage 7: no square heart tile — the corridor floor is one
+  // sheet of lake ice, tone drifting by patch hash, with only
+  // round sheen and gradient pools marking each step of the way.
+  const floorPatch = hash2(Math.floor(x / 2), Math.floor(y / 2), 31);
   addBox(batch, x, -0.05, y, 1.0, 0.1, 1.0,
-    shadeColor(mixColor(PALETTE.corridorAlt, PALETTE.corridor, h), 0.96 + h2 * 0.08));
-  addBox(batch, x, 0.004, y, 0.9, 0.012, 0.9,
-    shadeColor(mixColor(PALETTE.corridor, PALETTE.corridorHeart, h2), 0.97 + h3 * 0.06));
+    shadeColor(mixColor(PALETTE.corridorAlt, PALETTE.corridor,
+      floorPatch * 0.7 + h * 0.3), 0.95 + h2 * 0.09));
   // Veins frozen through the tile: one pale, one deep, hash-angled.
   vein(batch, x, y, h * Math.PI, 0.42, PALETTE.iceVein, 0.028, 0.012);
   vein(batch, x + (h2 - 0.5) * 0.4, y + (h3 - 0.5) * 0.4, h2 * Math.PI + 0.7, 0.3,

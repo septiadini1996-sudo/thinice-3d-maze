@@ -7,8 +7,10 @@ export function followSkater(camera, target, dt) {
   camera.y = lerp(camera.y, target.y, speed);
 }
 export function cameraEye(camera) {
-  // High above, tilted slightly south so wall faces read.
-  return [camera.x, 8.7, camera.y + 4.65];
+  // Stage 5: closer than before (8.7 -> 8.1 high, 4.65 -> 4.3
+  // south) so the enlarged skater and wall detail fill more of
+  // the frame, still tilted so wall faces and corridor read.
+  return [camera.x, 8.1, camera.y + 4.3];
 }
 export function viewBounds(camera, grid) {
   return {
