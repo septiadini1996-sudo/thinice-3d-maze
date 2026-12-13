@@ -78,8 +78,13 @@ export function buildSkater(batch, pos, facing, bobPhase) {
   addBox(batch, x, 0.815 + bob, z, 0.42, 0.06, 0.42, PALETTE.furTrim);
   addPyramid(batch, x, 0.83 + bob, z, 0.16, 0.05, shadeColor(PALETTE.hat, 1.15));
   addBox(batch, x, 0.875 + bob, z, 0.11, 0.07, 0.11, PALETTE.scarf);
+  // cream fur collar ring and gold medallion, read from above
+  addBox(batch, x, 0.62 + bob, z, 0.46, 0.04, 0.46, PALETTE.furTrim);
+  const [medX, medZ] = at(0.3, 0);
+  addBox(batch, medX, 0.58 + bob, medZ, 0.13, 0.13, 0.13, PALETTE.star);
   // framed lantern ahead: posts, warm core, cap and handle
   const [lanX, lanZ] = at(0.55, 0.18);
+  addBox(batch, lanX, 0.02, lanZ, 0.4, 0.02, 0.4, [0.99, 0.85, 0.55]);
   addBox(batch, lanX, 0.24 + bob, lanZ, 0.34, 0.03, 0.34, [0.98, 0.85, 0.55]);
   addBox(batch, lanX, 0.4 + bob, lanZ, 0.17, 0.24, 0.17, PALETTE.lantern);
   for (const [ox, oz] of [[0.1, 0.1], [0.1, -0.1], [-0.1, 0.1], [-0.1, -0.1]]) {

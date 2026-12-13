@@ -43,9 +43,18 @@ function buildWall(batch, x, y, wallAt) {
   const dx = (h - 0.5) * 0.44, dz = (h2 - 0.5) * 0.44;
   const drift = (ox, oz, w, d, lift, shade) => addBox(batch, x + ox, WALL_HEIGHT + lift, y + oz,
     w, 0.035, d, shadeColor(PALETTE.wallSnow, shade));
-  drift(dx, dz, 0.44 + h * 0.3, 0.3 + h2 * 0.34, 0.04, 0.84 + h2 * 0.1);
-  drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55, 0.26 + h2 * 0.2, 0.2 + h * 0.2, 0.07, 0.92 + h * 0.06);
-  if (h3 > 0.45) drift(-dx * 1.25, -dz * 1.15, 0.3, 0.22, 0.035, 0.8);
+  drift(dx, dz, 0.44 + h * 0.3, 0.3 + h2 * 0.34, 0.04, 0.72 + h2 * 0.1);
+  drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55, 0.26 + h2 * 0.2, 0.2 + h * 0.2, 0.07, 0.8 + h * 0.06);
+  if (h3 > 0.45) drift(-dx * 1.25, -dz * 1.15, 0.3, 0.22, 0.035, 0.68);
+  // diagonal frost inlay across the top panel, hash-angled
+  const ia = h * Math.PI, ir = 0.3;
+  const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
+  addQuad(batch, [
+    [x - idx - idz * 0.12, WALL_HEIGHT + 0.032, y - idz + idx * 0.12],
+    [x + idx - idz * 0.12, WALL_HEIGHT + 0.032, y + idz + idx * 0.12],
+    [x + idx + idz * 0.12, WALL_HEIGHT + 0.032, y + idz - idx * 0.12],
+    [x - idx + idz * 0.12, WALL_HEIGHT + 0.032, y - idz - idx * 0.12],
+  ], shadeColor(PALETTE.frost, 0.55 + h2 * 0.2));
   // Stage 4: icicles and frost streaks on corridor-facing sides.
   if (!wallAt(x, y + 1)) icicles(batch, x, y, 'south', h);
   if (!wallAt(x + 1, y)) icicles(batch, x, y, 'east', h2);
@@ -80,6 +89,9 @@ function buildFloor(batch, run, x, y) {
   vein(batch, x, y, h * Math.PI, 0.42, PALETTE.iceVein, 0.028, 0.012);
   vein(batch, x + (h2 - 0.5) * 0.4, y + (h3 - 0.5) * 0.4, h2 * Math.PI + 0.7, 0.3,
     PALETTE.iceVeinDeep, 0.02, 0.013);
+  // skate grooves: two pale parallel scores across the tile
+  vein(batch, x, y - 0.14, h3 * Math.PI, 0.4, PALETTE.bubble, 0.012, 0.014);
+  vein(batch, x, y + 0.14, h3 * Math.PI, 0.4, PALETTE.iceVeinDeep, 0.01, 0.014);
   // Frozen air bubbles rising through the ice.
   for (let i = 0; i < 3; i++) {
     const bx = x + (hash2(x, y + i, 11) - 0.5) * 0.7;

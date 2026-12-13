@@ -26,10 +26,17 @@ export function creamPanel(ctx, x, y, w, h) {
   // inner hairline, atlas-plate style
   ctx.strokeStyle = 'rgba(15,91,99,0.35)'; ctx.lineWidth = 1;
   roundRect(ctx, x + 4, y + 4, w - 8, h - 8, 9); ctx.stroke();
-  // brass rivets in the corners
-  ctx.fillStyle = '#b98a3e';
+  // stitched edge, like a bound atlas page
+  ctx.strokeStyle = 'rgba(185,138,62,0.55)'; ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  roundRect(ctx, x + 7, y + 7, w - 14, h - 14, 8); ctx.stroke();
+  ctx.setLineDash([]);
+  // brass rivets in the corners, each with a highlight
   for (const [rx, ry] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]) {
-    ctx.beginPath(); ctx.arc(rx, ry, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b98a3e';
+    ctx.beginPath(); ctx.arc(rx, ry, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,200,0.9)';
+    ctx.beginPath(); ctx.arc(rx - 0.8, ry - 0.8, 0.9, 0, Math.PI * 2); ctx.fill();
   }
 }
 export function roundRect(ctx, x, y, w, h, r) {

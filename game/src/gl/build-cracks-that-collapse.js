@@ -36,10 +36,13 @@ function crackWeb(batch, x, y, reach, rimColor) {
     const bend = angle + (hash2(x, y + i, 22) - 0.5) * 0.9;
     const ex = mx + Math.cos(bend) * len * 0.5;
     const ez = mz + Math.sin(bend) * len * 0.5;
-    stroke(batch, x, y, mx, mz, 0.038, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.028, 0.02, rimColor);
-    stroke(batch, x, y, mx, mz, 0.018, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.017, 0.027, PALETTE.crackCore);
+    stroke(batch, x, y, mx, mz, 0.046, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.034, 0.02, rimColor);
+    stroke(batch, x, y, mx, mz, 0.024, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.022, 0.027, PALETTE.crackCore);
+    // frost chips kicked up along the split
+    addBox(batch, mx, 0.035, mz, 0.07, 0.03, 0.07, PALETTE.frost);
+    addBox(batch, ex, 0.03, ez, 0.05, 0.025, 0.05, rimColor);
     // hairline fork off the kink
     const fork = bend + (i % 2 ? 0.8 : -0.8);
     const fx = mx + Math.cos(fork) * len * 0.34;

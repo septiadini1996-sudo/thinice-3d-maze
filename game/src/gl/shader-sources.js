@@ -70,8 +70,10 @@ void main() {
   float flicker = 0.92 + 0.08 * sin(uTime * 11.0) * sin(uTime * 5.3 + 1.7);
   float falloff = flicker / (1.0 + lanternDist * lanternDist * 0.42);
   float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
-  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 1.9;
-  color += vec3(1.0, 0.72, 0.38) * falloff * 0.16;
+  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 2.2;
+  color += vec3(1.0, 0.72, 0.38) * falloff * 0.2;
+  // contact shadow: upright faces darken toward their base
+  color *= 1.0 - upright * 0.22 * (1.0 - clamp(vWorld.y, 0.0, 1.0));
   // Fog, then ACES filmic tone mapping for a graded, expensive frame.
   float fog = smoothstep(uFogNear, uFogFar, dist);
   color = mix(color, uFogColor, fog * 0.58);

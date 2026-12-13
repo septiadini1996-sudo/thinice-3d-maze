@@ -31,6 +31,11 @@ export function buildEntranceGate(batch, gate) {
   addBox(batch, x + 0.16, 0.88, z + 0.44, 0.15, 0.2, 0.15, PALETTE.lantern);
   addBox(batch, x + 0.16, 1.0, z - 0.44, 0.19, 0.05, 0.19, PALETTE.gateWood);
   addBox(batch, x + 0.16, 1.0, z + 0.44, 0.19, 0.05, 0.19, PALETTE.gateWood);
+  // chains holding the plaque, glow pools under the lanterns
+  addBox(batch, x + 0.04, 1.2, z - 0.2, 0.03, 0.14, 0.03, PALETTE.belt);
+  addBox(batch, x + 0.04, 1.2, z + 0.2, 0.03, 0.14, 0.03, PALETTE.belt);
+  addBox(batch, x + 0.16, 0.02, z - 0.44, 0.5, 0.02, 0.5, [0.99, 0.8, 0.45]);
+  addBox(batch, x + 0.16, 0.02, z + 0.44, 0.5, 0.02, 0.5, [0.99, 0.8, 0.45]);
   // threshold stones and footprints leading in
   addBox(batch, x + 0.12, 0.03, z, 0.5, 0.06, 0.9, [0.45, 0.55, 0.62]);
   addBox(batch, x + 0.42, 0.012, z - 0.1, 0.16, 0.02, 0.1, [0.55, 0.75, 0.82]);
