@@ -1,8 +1,13 @@
 // Cream paper panel with teal binding, paper grain and corner rivets:
 // the house presentation, reading as a bound atlas page.
 export function creamPanel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(20,60,70,0.35)';
-  roundRect(ctx, x + 3, y + 4, w, h, 12); ctx.fill();
+  // Stage 7, visual maximum: deeper drop shadow and a gold outer
+  // frame under the teal binding, so panels lift off the ice
+  // like gilt atlas plates.
+  ctx.fillStyle = 'rgba(8,30,44,0.5)';
+  roundRect(ctx, x + 4, y + 6, w, h, 12); ctx.fill();
+  ctx.strokeStyle = '#c9a24d'; ctx.lineWidth = 3.5;
+  roundRect(ctx, x - 1.5, y - 1.5, w + 3, h + 3, 13); ctx.stroke();
   ctx.fillStyle = '#fdf6e3';
   roundRect(ctx, x, y, w, h, 12); ctx.fill();
   // paper grain: deterministic flecks so the cream reads as paper

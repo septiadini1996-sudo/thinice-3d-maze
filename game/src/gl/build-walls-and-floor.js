@@ -96,21 +96,38 @@ function buildWall(batch, x, y, wallAt) {
   // Rounded snow mounds, smooth normals grading pixel by pixel —
   // no grey slab survives on a wall top.
   const drift = (ox, oz, rx, rz, lift, shade) => addEllipsoid(
-    batch, x + ox, topY + lift, y + oz, rx, 0.028, rz,
-    shadeColor(mixColor(PALETTE.frost, PALETTE.wallSnow, 0.4), shade), 8, 5);
-  // Sparse and low: a third of walls stay bare glacier, the rest
-  // carry one small blue-white drift, never a uniform white blob.
-  // Stage 2: the main drift is elongated and pushed toward a tile
-  // edge so it spills across the seam into the neighbouring block,
-  // stitching wall runs together instead of decorating each square.
-  if (h3 > 0.45) drift(dx * 1.5, dz * 0.7, 0.15 + h * 0.1, 0.07 + h2 * 0.05, 0.02, 0.6 + h2 * 0.08);
-  if (h3 > 0.62) drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55,
-    0.08 + h2 * 0.05, 0.07 + h * 0.05, 0.034, 0.78 + h * 0.05);
-  if (h3 > 0.8) drift(-dx * 1.25, -dz * 1.15, 0.09, 0.07, 0.018, 0.66);
+    batch, x + ox, topY + lift, y + oz, rx, 0.022, rz,
+    // Stage 2, visual maximum: drifts are blue-shadowed snow, not
+    // white ovals — tinted toward the wall so they sit in the
+    // glacier instead of stamping a pale egg on every block.
+    shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallSnow, 0.45), shade), 8, 5);
+  // Sparser, smaller, lower: half the walls stay bare glacier.
+  // The main drift is elongated and pushed toward a tile edge so
+  // it spills across the seam, stitching wall runs together.
+  if (h3 > 0.55) drift(dx * 1.5, dz * 0.7, 0.11 + h * 0.07, 0.05 + h2 * 0.04, 0.016, 0.62 + h2 * 0.08);
+  if (h3 > 0.72) drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55,
+    0.06 + h2 * 0.04, 0.05 + h * 0.04, 0.028, 0.8 + h * 0.05);
+  if (h3 > 0.86) drift(-dx * 1.25, -dz * 1.15, 0.07, 0.055, 0.014, 0.68);
   // one frost corner softening, hash-chosen, dim and small
   const cx = h > 0.5 ? 0.4 : -0.4, cz = h2 > 0.5 ? 0.4 : -0.4;
-  if (h > 0.4) addEllipsoid(batch, x + cx, topY + 0.018, y + cz, 0.09, 0.028, 0.09,
-    shadeColor(PALETTE.frost, 0.68 + h3 * 0.12), 7, 4);
+  if (h > 0.55) addEllipsoid(batch, x + cx, topY + 0.014, y + cz, 0.07, 0.022, 0.07,
+    shadeColor(PALETTE.frost, 0.6 + h3 * 0.1), 7, 4);
+  // Stage 3, visual maximum: a deep crevasse slash across some
+  // wall tops — a dark blue wound with a lit lip — so the wall
+  // field has depth and danger, not just decorated slabs.
+  if (h2 > 0.5) {
+    const ca = h3 * Math.PI, cr = 0.3 + h * 0.14;
+    const cdx = Math.cos(ca) * cr, cdz = Math.sin(ca) * cr;
+    const cpx = -Math.sin(ca), cpz = Math.cos(ca);
+    const slash = (w, lift, color) => addQuad(batch, [
+      [x - cdx - cpx * w, topY + lift, y - cdz - cpz * w],
+      [x + cdx - cpx * w, topY + lift, y + cdz - cpz * w],
+      [x + cdx + cpx * w, topY + lift, y + cdz + cpz * w],
+      [x - cdx + cpx * w, topY + lift, y - cdz + cpz * w],
+    ], color);
+    slash(0.045, 0.036, shadeColor(PALETTE.frost, 0.62));
+    slash(0.026, 0.04, shadeColor(PALETTE.wallDeep, 0.55));
+  }
   // diagonal frost inlay on only half the tops, hash-angled
   const ia = h * Math.PI, ir = h2 > 0.5 ? 0.34 : 0;
   const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
@@ -220,12 +237,21 @@ function buildFloor(batch, run, x, y, wallAt) {
   }
   // Polished centre sheen: a soft bright lens where skates pass,
   // pulling the eye along the corridor instead of across tiles.
-  addEllipsoid(batch, x, 0.008, y, 0.3, 0.008, 0.3,
-    shadeColor(PALETTE.corridorHeart, 1.02), 10, 4);
+  addEllipsoid(batch, x, 0.008, y, 0.19, 0.008, 0.19,
+    shadeColor(PALETTE.corridorHeart, 0.96), 10, 4);
+  // Stage 4, visual maximum: the travelled route glows warm —
+  // every tile the keeper has skated carries a fading amber pool,
+  // so the eye follows her path to the flag and sees exactly
+  // where the cracks are eating it away behind her.
+  if (stage >= 0 && stage <= 1) {
+    addGradientDisc(batch, x, 0.02, y, 0.4, 0.4,
+      stage === 0 ? [0.99, 0.8, 0.45] : [0.9, 0.62, 0.3],
+      PALETTE.corridor, 5, 16);
+  }
   // Stage 3: deep-water heart under the sheen — a darker teal pool
   // at each tile centre so the corridor reads as ice over water,
   // and frost creeping in from every wall-adjacent edge.
-  addGradientDisc(batch, x, 0.006, y, 0.34, 0.34,
+  addGradientDisc(batch, x, 0.006, y, 0.26, 0.26,
     shadeColor(PALETTE.iceVeinDeep, 0.92), PALETTE.corridor, 5, 14);
   const edgeFrost = (ex, ez, rx, rz, seed) => {
     if (seed < 0.25) return;

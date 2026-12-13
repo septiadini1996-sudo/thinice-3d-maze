@@ -41,8 +41,10 @@ export function drawLake(renderer, run, camera, time) {
   buildSnow(batch, camera, time);
   const uploaded = uploadBatch(gl, batch);
   const eye = cameraEye(camera);
-  const proj = perspective(0.82, w / h, 0.1, 80);
-  const view = lookAt(eye, [camera.x, 0, camera.y - 0.4], [0, 1, 0]);
+  // Stage 1: a touch narrower lens (0.82 -> 0.78) pays back the
+  // size the steeper camera gave up, so detail stays large.
+  const proj = perspective(0.78, w / h, 0.1, 80);
+  const view = lookAt(eye, [camera.x, 0, camera.y - 0.25], [0, 1, 0]);
   gl.useProgram(shader.program);
   gl.uniformMatrix4fv(shader.uMVP, false, multiply(proj, view));
   gl.uniform3fv(shader.uCamPos, eye);

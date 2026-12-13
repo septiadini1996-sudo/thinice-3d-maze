@@ -65,8 +65,13 @@ export function buildEntranceGate(batch, gate) {
 // so the goal reads the moment it enters sight.
 export function buildExitFlag(batch, exit, wavePhase) {
   const x = exit.x, z = exit.y;
-  addCapsule(batch, [x, 0, z], [x, 1.42, z], 0.045, 0.032, PALETTE.gateWood, 8);
-  addEllipsoid(batch, x, 1.48, z, 0.07, 0.07, 0.07, PALETTE.star, 10, 8);
+  // Stage 5, visual maximum: the goal towers — pole to 1.66 with
+  // a big gold finial and a thin light pillar above it, so the
+  // exit reads as the brightest promise in the frame.
+  addCapsule(batch, [x, 0, z], [x, 1.66, z], 0.05, 0.034, PALETTE.gateWood, 8);
+  addEllipsoid(batch, x, 1.74, z, 0.095, 0.095, 0.095, PALETTE.star, 12, 9);
+  addCapsule(batch, [x, 1.8, z], [x, 2.35, z], 0.016, 0.004,
+    [1.0, 0.86, 0.45], 6);
   addEllipsoid(batch, x, 0.05, z, 0.2, 0.09, 0.2,
     shadeColor(PALETTE.wallSnow, 0.96), 10, 6);
   buildWavingFlag(batch, x, z, wavePhase);
@@ -76,6 +81,6 @@ export function buildExitFlag(batch, exit, wavePhase) {
     addEllipsoid(batch, x + Math.cos(a) * 0.4, 0.035, z + Math.sin(a) * 0.4,
       0.085, 0.05, 0.07, shadeColor([0.92, 0.76, 0.4], 0.9 + (i % 3) * 0.08), 8, 5);
   }
-  addGradientDisc(batch, x, 0.018, z, 0.58, 0.58, [0.99, 0.86, 0.5],
+  addGradientDisc(batch, x, 0.018, z, 0.72, 0.72, [0.99, 0.86, 0.5],
     PALETTE.corridor, 6, 20);
 }

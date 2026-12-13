@@ -106,10 +106,13 @@ export function buildPines(batch, grid) {
   // a loose forest ring beyond the walls; gaps at the west gate row
   // and the east exit row so the way in and out stay readable
   let placed = 0;
-  for (let i = 0; i < 220 && placed < 64; i++) {
+  // Stage 6, visual maximum: the forest ring closes in (out from
+  // 2.5, 84 trees) so frame edges hold trees and drifts instead
+  // of empty plain, clearings at gate and exit kept.
+  for (let i = 0; i < 300 && placed < 84; i++) {
     const side = i % 4;
     const along = ((i * 41) % 97) / 97;
-    const out = 3.4 + ((i * 17) % 9) * 0.8;
+    const out = 2.5 + ((i * 17) % 9) * 0.7;
     const x = side === 0 ? -out : side === 1 ? grid.width - 1 + out
       : -3 + along * (grid.width + 5);
     const z = side === 2 ? -out : side === 3 ? grid.height - 1 + out

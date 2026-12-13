@@ -5,9 +5,11 @@ import { PALETTE, shadeColor } from './lake-palette.js';
 // one stiff card. A cream stripe rides the middle segment and a
 // gold hem closes the fly end, readable at contact-sheet size.
 export function buildWavingFlag(batch, x, z, wavePhase) {
-  const top = 1.34;
-  const height = 0.42;
-  const segW = 0.24;
+  // Stage 5, visual maximum: cloth grown by a quarter — taller,
+  // longer segments — crimson readable across the whole frame.
+  const top = 1.58;
+  const height = 0.54;
+  const segW = 0.3;
   for (let i = 0; i < 3; i++) {
     const x0 = x + 0.05 + i * segW;
     const x1 = x0 + segW;
@@ -32,17 +34,17 @@ export function buildWavingFlag(batch, x, z, wavePhase) {
   // cream stripe across the middle segment
   const stripeLift = Math.sin(wavePhase + 1.35) * 0.06;
   addQuad(batch, [
-    [x + 0.29, top - 0.16 + stripeLift, z + 0.006],
-    [x + 0.53, top - 0.2 + stripeLift, z + 0.006],
-    [x + 0.53, top - 0.28 + stripeLift, z + 0.006],
-    [x + 0.29, top - 0.24 + stripeLift, z + 0.006],
+    [x + 0.36, top - 0.2 + stripeLift, z + 0.006],
+    [x + 0.66, top - 0.25 + stripeLift, z + 0.006],
+    [x + 0.66, top - 0.35 + stripeLift, z + 0.006],
+    [x + 0.36, top - 0.3 + stripeLift, z + 0.006],
   ], [0.98, 0.94, 0.84], [0, 0.25, 1]);
   // gold hem at the fly end
   const hemLift = Math.sin(wavePhase + 2.7) * 0.135;
   addQuad(batch, [
-    [x + 0.72, top - 0.105 + hemLift, z + 0.004],
-    [x + 0.78, top - 0.12 + hemLift, z + 0.004],
-    [x + 0.78, top - height + 0.1 + hemLift, z + 0.004],
-    [x + 0.72, top - height + 0.085 + hemLift, z + 0.004],
+    [x + 0.89, top - 0.13 + hemLift, z + 0.004],
+    [x + 0.96, top - 0.15 + hemLift, z + 0.004],
+    [x + 0.96, top - height + 0.12 + hemLift, z + 0.004],
+    [x + 0.89, top - height + 0.1 + hemLift, z + 0.004],
   ], PALETTE.star, [0, 0.25, 1]);
 }

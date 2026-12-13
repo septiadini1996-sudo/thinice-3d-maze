@@ -88,7 +88,8 @@ void main() {
   // saturation lift so the emerald coat and red scarf sing at
   // contact-sheet size without washing the ice
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
-  color = mix(vec3(luma), color, 1.22);
+  // Stage 8, visual maximum: saturation 1.22 -> 1.3, jewel ice.
+  color = mix(vec3(luma), color, 1.3);
   // split tone, the luxury grade: teal-sapphire shadows,
   // champagne highlights, so the frame reads graded, not raw
   color = mix(color * vec3(0.88, 1.02, 1.14), color * vec3(1.10, 1.02, 0.88),

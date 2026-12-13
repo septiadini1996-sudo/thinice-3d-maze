@@ -2,9 +2,12 @@
 // dark crack cores read against it; wall snow is near-white but only
 // ever laid as clustered drifts, never as flat grey slabs.
 export const PALETTE = {
-  corridor: [0.42, 0.80, 0.90],
-  corridorAlt: [0.43, 0.73, 0.85],
-  corridorHeart: [0.74, 0.92, 0.96],
+  // Stage 4, visual maximum: corridor ice deepened toward jewel
+  // teal so the pale route no longer washes out against the walls
+  // and the dark crack cores and warm trail read at a glance.
+  corridor: [0.30, 0.72, 0.86],
+  corridorAlt: [0.32, 0.64, 0.80],
+  corridorHeart: [0.58, 0.86, 0.94],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],
@@ -39,8 +42,10 @@ export const PALETTE = {
   lantern: [1.0, 0.74, 0.28],
   shell: [0.98, 0.82, 0.55],
   star: [1.0, 0.85, 0.25],
-  snowfield: [0.96, 0.98, 1.0],
-  snowShore: [0.86, 0.93, 0.99],
+  // Stage 6, visual maximum: the plain is blue-shadowed snow,
+  // not a grey-white void at the frame edge.
+  snowfield: [0.84, 0.90, 0.99],
+  snowShore: [0.76, 0.86, 0.97],
   pineGreen: [0.10, 0.34, 0.30],
   fog: [0.10, 0.20, 0.34],
   sky: [0.05, 0.13, 0.32],
