@@ -34,8 +34,12 @@ export function drawBanner(ctx, run, width, time = 0) {
     const away = Math.ceil(Math.hypot(
       run.exit.x - run.player.x, run.exit.y - run.player.y));
     ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y + 93); ctx.lineTo(x + 34, y + 98);
+    ctx.lineTo(x + 16, y + 103); ctx.closePath(); ctx.fill();
+    ctx.fillRect(x + 14, y + 92, 3, 20);
     ctx.font = 'bold 14px Georgia, serif';
-    ctx.fillText('EXIT FLAG IN SIGHT · ' + away + ' TILES', x + 16, y + 102);
+    ctx.fillText('EXIT FLAG IN SIGHT · ' + away + ' TILES →', x + 42, y + 102);
   } else {
     ctx.fillText('Wrong turn: cracks +3', x + 16, y + 102);
   }

@@ -150,8 +150,8 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   addEllipsoid(batch, lanternHand[0], lanternHand[1], lanternHand[2],
     0.065, 0.06, 0.065, PALETTE.scarf);
   const swingShoulder = at(-0.02, -0.26, 0.565 + bob);
-  const swingElbow = at(-0.14 - swing, -0.36, 0.45 + bob);
-  const swingHand = at(-0.05 - swing * 1.8, -0.4, 0.33 + bob);
+  const swingElbow = at(-0.16 - swing, -0.44, 0.47 + bob);
+  const swingHand = at(-0.1 - swing * 1.8, -0.54, 0.36 + bob);
   addCapsule(batch, swingShoulder, swingElbow, 0.085, 0.07, PALETTE.coat);
   addCapsule(batch, swingElbow, swingHand, 0.065, 0.055, PALETTE.coatDark);
   addEllipsoid(batch, swingHand[0], swingHand[1], swingHand[2],
@@ -166,23 +166,24 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   // Round 7 stage 2: cape and scarf rings struck wider and
   // thicker — cream collar, then red scarf — so head, shoulders
   // and coat separate into three readable bands from above.
-  addRing(batch, x, 0.575 + bob, z, dir, side, 0.3, 0.062, PALETTE.furTrim, 1, 0.82);
-  addRing(batch, x, 0.612 + bob, z, dir, side, 0.225, 0.068, PALETTE.furTrim, 1, 0.85);
-  addRing(batch, x, 0.652 + bob, z, dir, side, 0.205, 0.072, PALETTE.scarf, 1, 0.85);
+  // Round 8 stage 2: rings thinned and shrunk so cape, scarf
+  // and cap stop reading as concentric target bands from above.
+  addRing(batch, x, 0.575 + bob, z, dir, side, 0.26, 0.04, PALETTE.furTrim, 1, 0.82);
+  addRing(batch, x, 0.63 + bob, z, dir, side, 0.165, 0.048, PALETTE.scarf, 1, 0.85);
   const flutter = Math.sin(bobPhase * 1.7) * 0.06;
   // The tail is shorter, narrower and droops lower, with a cream
   // stripe segment — the old long orange bar read as a carrot
   // spearing out of the coat in the top-down cover frame.
-  const tailA = at(-0.19, flutter * 0.4, 0.62 + bob);
-  const tailB = at(-0.38, flutter, 0.5 + bob);
-  const tailC = at(-0.52, flutter * 1.7, 0.37 + bob);
-  addCapsule(batch, tailA, tailB, 0.056, 0.048, PALETTE.scarf);
-  addCapsule(batch, tailB, tailC, 0.048, 0.038, PALETTE.scarfDark);
-  const stripeA = at(-0.43, flutter * 1.25, 0.455 + bob);
-  const stripeB = at(-0.475, flutter * 1.5, 0.41 + bob);
-  addCapsule(batch, stripeA, stripeB, 0.05, 0.045, PALETTE.furTrim);
-  for (const off of [-0.04, 0, 0.04]) {
-    const fringeEnd = at(-0.6, flutter * 1.7 + off, 0.3 + bob);
+  const tailA = at(-0.16, flutter * 0.4, 0.63 + bob);
+  const tailB = at(-0.44, flutter + 0.06, 0.56 + bob);
+  const tailC = at(-0.74, flutter * 1.7 + 0.14, 0.44 + bob);
+  addCapsule(batch, tailA, tailB, 0.052, 0.044, PALETTE.scarf);
+  addCapsule(batch, tailB, tailC, 0.044, 0.03, PALETTE.scarfDark);
+  const stripeA = at(-0.56, flutter * 1.3 + 0.1, 0.515 + bob);
+  const stripeB = at(-0.62, flutter * 1.45 + 0.12, 0.49 + bob);
+  addCapsule(batch, stripeA, stripeB, 0.046, 0.04, PALETTE.furTrim);
+  for (const off of [-0.05, 0, 0.05]) {
+    const fringeEnd = at(-0.84, flutter * 1.7 + 0.14 + off, 0.38 + bob);
     addCapsule(batch, tailC, fringeEnd, 0.014, 0.009, PALETTE.furTrim, 7);
   }
   // Stage 4: spherical head, hair cap behind, face on the front,
@@ -234,11 +235,8 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   ], 1, 0.92);
   // Round 7 stage 2: pompom grown so the cap crown reads at a
   // glance; its top (0.885 x 1.06 = 0.94) stays below the walls.
-  addEllipsoid(batch, x, 0.85 + bob, z, 0.078, 0.072, 0.078, PALETTE.scarf, 12, 9);
-  // Cream stripe banding the cap dome. Polish round 6: it was
-  // scarf-red, and from above scarf ring + stripe + pompom made
-  // concentric orange target rings instead of a head in a cap.
-  addRing(batch, x, 0.822 + bob, z, dir, side, 0.148, 0.02, PALETTE.furTrim, 1, 0.92);
+  const pom = at(-0.05, 0.03, 0.855 + bob);
+  addEllipsoid(batch, pom[0], pom[1], pom[2], 0.052, 0.048, 0.052, PALETTE.scarf, 12, 9);
   // Stage 6: round glass lantern hanging from the reaching hand,
   // domed cap, capsule posts, warm gradient pool on the ice
   const lantern = at(0.52, 0.2, 0.33 + bob);

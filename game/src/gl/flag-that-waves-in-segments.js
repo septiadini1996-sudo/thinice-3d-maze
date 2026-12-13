@@ -7,9 +7,9 @@ import { PALETTE, shadeColor } from './lake-palette.js';
 export function buildWavingFlag(batch, x, z, wavePhase) {
   // Stage 5, visual maximum: cloth grown by a quarter — taller,
   // longer segments — crimson readable across the whole frame.
-  const top = 1.58;
-  const height = 0.54;
-  const segW = 0.3;
+  const top = 1.86;
+  const height = 0.64;
+  const segW = 0.34;
   for (let i = 0; i < 3; i++) {
     const x0 = x + 0.05 + i * segW;
     const x1 = x0 + segW;

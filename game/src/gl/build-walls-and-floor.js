@@ -26,12 +26,6 @@ function buildWall(batch, x, y, wallAt) {
   addBox(batch, x, topY / 2, y, 1.0, topY, 1.0,
     shadeColor(mixColor(PALETTE.wallDeep, PALETTE.wallTop,
       0.2 + patch * 0.55 + h * 0.18), 0.9 + patch2 * 0.16 + h2 * 0.05));
-  if (h3 > 0.86) {
-    addBox(batch, x + (h - 0.5) * 0.16, topY + 0.045, y + (h2 - 0.5) * 0.16,
-      0.52, 0.09, 0.52, shadeColor(PALETTE.wallBand, 0.95 + h * 0.2));
-    addEllipsoid(batch, x + (h - 0.5) * 0.16, topY + 0.1, y + (h2 - 0.5) * 0.16,
-      0.14, 0.03, 0.12, shadeColor(PALETTE.wallSnow, 0.62), 8, 5);
-  }
   const ledgeA = shadeColor(PALETTE.wallBand, 0.8 + h * 0.25);
   const ledgeB = shadeColor(PALETTE.wallDeep, 1.15 + h2 * 0.3);
   if (!wallAt(x, y + 1)) {
@@ -50,22 +44,12 @@ function buildWall(batch, x, y, wallAt) {
     addBox(batch, x - 0.505, 0.30, y, 0.05, 0.07, 1.0, shadeColor(ledgeA, 0.72));
     addBox(batch, x - 0.5, 0.63, y, 0.04, 0.06, 1.0, shadeColor(ledgeB, 0.72));
   }
-  if (h2 > 0.52) {
-    addBox(batch, x + (h - 0.5) * 0.3, topY + 0.012, y + (h3 - 0.5) * 0.3,
-      0.4 + h3 * 0.3, 0.035, 0.36 + h * 0.34,
-      shadeColor(mixColor(PALETTE.wallTop, PALETTE.wallBand, h3), 0.88 + h * 0.22));
-  }
   const rimLit = shadeColor(PALETTE.frost, 0.78 + h2 * 0.16);
   const rimDim = shadeColor(PALETTE.frost, 0.42 + h2 * 0.12);
   if (!wallAt(x, y - 1)) addBox(batch, x, topY + 0.02, y - 0.465, 1.0, 0.05, 0.07, rimDim);
   if (!wallAt(x, y + 1)) addBox(batch, x, topY + 0.02, y + 0.465, 1.0, 0.05, 0.07, rimLit);
   if (!wallAt(x - 1, y)) addBox(batch, x - 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimDim);
   if (!wallAt(x + 1, y)) addBox(batch, x + 0.465, topY + 0.02, y, 0.07, 0.05, 0.86, rimLit);
-  if (h > 0.62) {
-    addBox(batch, x + (h - 0.5) * 0.38, topY + 0.03, y + (h2 - 0.5) * 0.38,
-      0.26 + h3 * 0.26, 0.022, 0.24 + h * 0.3,
-      shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallTop, h), 0.9 + h2 * 0.2));
-  }
   const dx = (h - 0.5) * 0.44, dz = (h2 - 0.5) * 0.44;
   const drift = (ox, oz, rx, rz, lift, shade) => addEllipsoid(
     batch, x + ox, topY + lift, y + oz, rx, 0.022, rz,
@@ -83,27 +67,6 @@ function buildWall(batch, x, y, wallAt) {
       shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallSnow, 0.3),
         0.52 + h2 * 0.08), 9, 4);
   }
-  if (h2 > 0.5) {
-    const ca = h3 * Math.PI, cr = 0.3 + h * 0.14;
-    const cdx = Math.cos(ca) * cr, cdz = Math.sin(ca) * cr;
-    const cpx = -Math.sin(ca), cpz = Math.cos(ca);
-    const slash = (w, lift, color) => addQuad(batch, [
-      [x - cdx - cpx * w, topY + lift, y - cdz - cpz * w],
-      [x + cdx - cpx * w, topY + lift, y + cdz - cpz * w],
-      [x + cdx + cpx * w, topY + lift, y + cdz + cpz * w],
-      [x - cdx + cpx * w, topY + lift, y - cdz + cpz * w],
-    ], color);
-    slash(0.045, 0.036, shadeColor(PALETTE.frost, 0.62));
-    slash(0.026, 0.04, shadeColor(PALETTE.wallDeep, 0.55));
-  }
-  const ia = h * Math.PI, ir = h2 > 0.5 ? 0.34 : 0;
-  const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
-  addQuad(batch, [
-    [x - idx - idz * 0.12, topY + 0.032, y - idz + idx * 0.12],
-    [x + idx - idz * 0.12, topY + 0.032, y + idz + idx * 0.12],
-    [x + idx + idz * 0.12, topY + 0.032, y + idz - idx * 0.12],
-    [x - idx + idz * 0.12, topY + 0.032, y - idz - idx * 0.12],
-  ], shadeColor(PALETTE.frost, 0.55 + h2 * 0.2));
   if (!wallAt(x, y + 1)) { icicles(batch, x, y, 'south', h, topY); facePanel(batch, x, y, 'south', h2); }
   if (!wallAt(x + 1, y)) { icicles(batch, x, y, 'east', h2, topY); facePanel(batch, x, y, 'east', h3); }
   if (!wallAt(x, y - 1)) icicles(batch, x, y, 'north', h3, topY);
@@ -170,11 +133,9 @@ function buildFloor(batch, run, x, y, wallAt) {
   addBox(batch, x, -0.05, y, 1.0, 0.1, 1.0,
     shadeColor(mixColor(PALETTE.corridorAlt, PALETTE.corridor,
       floorPatch * 0.7 + h * 0.3), 0.95 + h2 * 0.09));
-  vein(batch, x, y, h * Math.PI, 0.42, PALETTE.iceVein, 0.028, 0.012);
-  vein(batch, x + (h2 - 0.5) * 0.4, y + (h3 - 0.5) * 0.4, h2 * Math.PI + 0.7, 0.3,
-    PALETTE.iceVeinDeep, 0.02, 0.013);
-  vein(batch, x, y - 0.14, h3 * Math.PI, 0.4, PALETTE.bubble, 0.012, 0.014);
-  vein(batch, x, y + 0.14, h3 * Math.PI, 0.4, PALETTE.iceVeinDeep, 0.01, 0.014);
+  vein(batch, x, y, h * Math.PI, 0.34, shadeColor(PALETTE.iceVein, 0.72), 0.014, 0.012);
+  vein(batch, x + (h2 - 0.5) * 0.4, y + (h3 - 0.5) * 0.4, h2 * Math.PI + 0.7, 0.24,
+    PALETTE.iceVeinDeep, 0.012, 0.013);
   for (let i = 0; i < 3; i++) {
     const bx = x + (hash2(x, y + i, 11) - 0.5) * 0.7;
     const bz = y + (hash2(x + i, y, 12) - 0.5) * 0.7;

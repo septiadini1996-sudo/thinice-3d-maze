@@ -5,7 +5,7 @@ export function buildCracks(batch, run, time) {
   for (const [key, stage] of run.trail.stages) {
     if (stage < 0) continue;
     const [x, y] = key.split(',').map(Number);
-    if (stage === 0) crackWeb(batch, x, y, 0.44, PALETTE.crackRim);
+    if (stage === 0) crackWeb(batch, x, y, 0.38, PALETTE.crackRim);
     if (stage === 1) crackWeb(batch, x, y, 0.58 + Math.sin(time * 6 + x) * 0.06, PALETTE.crackGlow);
     if (stage === 2) collapsingTile(batch, x, y, time);
     if (stage >= 3) openWaterShards(batch, x, y);
@@ -39,38 +39,31 @@ function crackWeb(batch, x, y, reach, rimColor) {
     // near-black core both, so the trail behind her reads as a
     // torn black line on bright ice in one still frame.
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.096 * taper, 0.02, rimColor);
+      0.068 * taper, 0.02, rimColor);
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.058 * taper, 0.027, PALETTE.crackCore);
+      0.04 * taper, 0.027, PALETTE.crackCore);
   }
   // branches fork off the inner points, alternating sides
   for (let i = 1; i <= 3; i++) {
     const sideSign = i % 2 ? 1 : -1;
-    const blen = reach * (0.42 + hash2(x, y + i, 22) * 0.3);
-    const ba = angle + sideSign * (0.7 + hash2(x + i, y, 23) * 0.5);
+    const blen = reach * (0.36 + hash2(x, y + i, 22) * 0.26);
+    const ba = angle + sideSign * (0.38 + hash2(x + i, y, 23) * 0.34);
     const mx = pts[i][0] + Math.cos(ba) * blen * 0.55;
     const mz = pts[i][1] + Math.sin(ba) * blen * 0.55;
     const bend = ba + sideSign * 0.45;
     const ex = mx + Math.cos(bend) * blen * 0.5;
     const ez = mz + Math.sin(bend) * blen * 0.5;
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.062, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.046, 0.02, rimColor);
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.034, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.024, 0.027, PALETTE.crackCore);
-    addEllipsoid(batch, mx, 0.033, mz, 0.032, 0.02, 0.026,
-      shadeColor(PALETTE.frost, 0.85), 7, 5);
-  }
-  // frost chips kicked up along the main split, small and dimmed
-  for (let i = 1; i <= 3; i++) {
-    addEllipsoid(batch, pts[i][0], 0.035, pts[i][1], 0.034, 0.02, 0.028,
-      shadeColor(PALETTE.frost, 0.85), 7, 5);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.036, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.024, 0.02, rimColor);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.019, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.012, 0.027, PALETTE.crackCore);
   }
   // impact crater at the split centre: gradient frost pool, dark
   // heart, and a fainter echo ring where the shockwave stopped.
   // Polish round 6 shrinks the pool — it was another pale egg.
-  addGradientDisc(batch, x, 0.018, y, 0.12, 0.12, rimColor, PALETTE.corridor, 5, 16);
-  addEllipsoid(batch, x, 0.026, y, 0.06, 0.02, 0.06, PALETTE.crackCore, 9, 5);
-  addGradientDisc(batch, x, 0.014, y, 0.26, 0.26,
+  addGradientDisc(batch, x, 0.018, y, 0.07, 0.07, rimColor, PALETTE.corridor, 5, 16);
+  addEllipsoid(batch, x, 0.026, y, 0.04, 0.02, 0.04, PALETTE.crackCore, 9, 5);
+  addGradientDisc(batch, x, 0.014, y, 0.15, 0.15,
     shadeColor(rimColor, 0.65), PALETTE.corridor, 4, 18);
 }
 function collapsingTile(batch, x, y, time) {

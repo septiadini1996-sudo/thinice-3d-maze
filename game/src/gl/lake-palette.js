@@ -11,9 +11,9 @@ export const PALETTE = {
   // Round 7 stage 3: corridor lifted pale and bright so the
   // walkable route is the lightest thing in the maze and dark
   // crack cores strike against it at contact-sheet size.
-  corridor: [0.34, 0.76, 0.89],
-  corridorAlt: [0.27, 0.65, 0.83],
-  corridorHeart: [0.64, 0.91, 0.96],
+  corridor: [0.16, 0.62, 0.82],
+  corridorAlt: [0.10, 0.50, 0.74],
+  corridorHeart: [0.42, 0.82, 0.92],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],

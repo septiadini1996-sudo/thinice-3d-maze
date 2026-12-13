@@ -68,10 +68,13 @@ export function buildExitFlag(batch, exit, wavePhase) {
   // Stage 5, visual maximum: the goal towers — pole to 1.66 with
   // a big gold finial and a thin light pillar above it, so the
   // exit reads as the brightest promise in the frame.
-  addCapsule(batch, [x, 0, z], [x, 1.66, z], 0.05, 0.034, PALETTE.gateWood, 8);
-  addEllipsoid(batch, x, 1.74, z, 0.095, 0.095, 0.095, PALETTE.star, 12, 9);
-  addCapsule(batch, [x, 1.8, z], [x, 2.35, z], 0.016, 0.004,
+  addCapsule(batch, [x, 0, z], [x, 1.92, z], 0.055, 0.036, PALETTE.gateWood, 8);
+  addEllipsoid(batch, x, 2.0, z, 0.11, 0.11, 0.11, PALETTE.star, 12, 9);
+  addCapsule(batch, [x, 2.06, z], [x, 2.7, z], 0.018, 0.004,
     [1.0, 0.86, 0.45], 6);
+  addQuad(batch, [
+    [x, 1.08, z], [x + 0.52, 0.98, z], [x + 0.52, 0.96, z], [x, 0.86, z],
+  ], shadeColor(PALETTE.flag, 0.82), [0, 0, 1]);
   addEllipsoid(batch, x, 0.04, z, 0.16, 0.07, 0.16,
     shadeColor(PALETTE.wallSnow, 0.82), 10, 6);
   buildWavingFlag(batch, x, z, wavePhase);

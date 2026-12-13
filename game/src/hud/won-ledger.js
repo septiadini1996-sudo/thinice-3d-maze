@@ -74,6 +74,9 @@ export function drawWon(ctx, run, width, height) {
     ctx.fillStyle = '#3a2a18'; ctx.font = 'bold 20px Georgia, serif';
     ctx.fillText(value, colX, rowY + 20);
   });
+  ctx.font = 'bold 14px Georgia, serif';
+  ctx.fillStyle = '#8c2b1d';
+  ctx.fillText('NEXT: LAKE ' + Math.min(144, run.lake + 1) + ' OF 144 · CRACKS RESET, MAP EMPTY', width / 2, y + h - 52);
   ctx.font = 'bold 15px Georgia, serif';
   ctx.fillStyle = '#0f5b63';
   ctx.fillText('[N] NEXT LAKE    [R] SKATE AGAIN', width / 2, y + h - 26);

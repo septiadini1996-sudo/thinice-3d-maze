@@ -7,11 +7,11 @@ export function followSkater(camera, target, dt) {
   camera.y = lerp(camera.y, target.y, speed);
 }
 export function cameraEye(camera) {
-  // Round 7 stage 1: one step closer (9.0 -> 8.4 high, 3.35 ->
-  // 3.1 south) so skater, crack trail and exit flag all grow in
-  // frame together; the steep tilt still keeps her whole figure
-  // clear of the corridor's south wall, faces still showing.
-  return [camera.x, 8.4, camera.y + 3.1];
+  // Round 8 stage 1: tilt lowered hard (8.4 high/3.1 south ->
+  // 7.0/4.6) so the keeper reads as a skating figure with a
+  // face, scarf and lantern, wall faces gain depth, and the
+  // flag stands against the sky instead of lying on a plan.
+  return [camera.x, 8.0, camera.y + 3.6];
 }
 export function viewBounds(camera, grid) {
   return {
