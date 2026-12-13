@@ -41,10 +41,13 @@ function crackWeb(batch, x, y, reach, rimColor) {
   }
   for (let i = 0; i < 4; i++) {
     const taper = 1 - Math.abs(i - 1.5) * 0.22;
+    // Stage 4, polish round 6: rim and core struck wider — the
+    // chase must read in one still frame at contact-sheet size,
+    // not as hairlines the eye has to hunt for.
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.062 * taper, 0.02, rimColor);
+      0.078 * taper, 0.02, rimColor);
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.034 * taper, 0.027, PALETTE.crackCore);
+      0.044 * taper, 0.027, PALETTE.crackCore);
   }
   // branches fork off the inner points, alternating sides
   for (let i = 1; i <= 3; i++) {
@@ -56,23 +59,25 @@ function crackWeb(batch, x, y, reach, rimColor) {
     const bend = ba + sideSign * 0.45;
     const ex = mx + Math.cos(bend) * blen * 0.5;
     const ez = mz + Math.sin(bend) * blen * 0.5;
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.04, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.028, 0.02, rimColor);
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.02, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.014, 0.027, PALETTE.crackCore);
-    addEllipsoid(batch, mx, 0.033, mz, 0.042, 0.024, 0.034, PALETTE.frost, 7, 5);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.05, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.036, 0.02, rimColor);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.026, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.018, 0.027, PALETTE.crackCore);
+    addEllipsoid(batch, mx, 0.033, mz, 0.032, 0.02, 0.026,
+      shadeColor(PALETTE.frost, 0.85), 7, 5);
   }
-  // frost chips kicked up along the main split
+  // frost chips kicked up along the main split, small and dimmed
   for (let i = 1; i <= 3; i++) {
-    addEllipsoid(batch, pts[i][0], 0.035, pts[i][1], 0.045, 0.026, 0.036,
-      PALETTE.frost, 7, 5);
+    addEllipsoid(batch, pts[i][0], 0.035, pts[i][1], 0.034, 0.02, 0.028,
+      shadeColor(PALETTE.frost, 0.85), 7, 5);
   }
   // impact crater at the split centre: gradient frost pool, dark
-  // heart, and a fainter echo ring where the shockwave stopped
-  addGradientDisc(batch, x, 0.018, y, 0.17, 0.17, rimColor, PALETTE.corridor, 5, 16);
-  addEllipsoid(batch, x, 0.026, y, 0.055, 0.018, 0.055, PALETTE.crackCore, 9, 5);
-  addGradientDisc(batch, x, 0.014, y, 0.32, 0.32,
-    shadeColor(rimColor, 0.75), PALETTE.corridor, 4, 18);
+  // heart, and a fainter echo ring where the shockwave stopped.
+  // Polish round 6 shrinks the pool — it was another pale egg.
+  addGradientDisc(batch, x, 0.018, y, 0.12, 0.12, rimColor, PALETTE.corridor, 5, 16);
+  addEllipsoid(batch, x, 0.026, y, 0.06, 0.02, 0.06, PALETTE.crackCore, 9, 5);
+  addGradientDisc(batch, x, 0.014, y, 0.26, 0.26,
+    shadeColor(rimColor, 0.65), PALETTE.corridor, 4, 18);
 }
 function collapsingTile(batch, x, y, time) {
   const tilt = 0.16 + Math.sin(time * 9 + x * 3) * 0.03;

@@ -41,12 +41,16 @@ void main() {
   // Material texture, three scales: coarse ink-wash blotches, fine
   // grain, and face-aware detail — strata banding and melt streaks on
   // upright wall faces, crystalline flecks on up-facing ice.
-  float blotch = 0.88 + 0.24 * hash(floor(vWorld * 2.5));
-  float grain = 0.9 + 0.2 * hash(floor(vWorld * 14.0));
+  // Polish round 6: blotch and grain contrast halved. The hash
+  // cells are square, and at full strength they printed a second
+  // checkerboard over the wall field — texture must grade pixel
+  // by pixel, never stamp tiles on tiles.
+  float blotch = 0.94 + 0.12 * hash(floor(vWorld * 2.5));
+  float grain = 0.95 + 0.1 * hash(floor(vWorld * 14.0));
   float upright = 1.0 - step(0.5, abs(n.y));
   float strata = 1.0 + upright * 0.1 * sin(vWorld.y * 26.0 + hash(vec3(floor(vWorld.x), 0.0, floor(vWorld.z))) * 3.0);
   float streak = 1.0 - upright * 0.14 * step(0.82, hash(vec3(floor((vWorld.x + vWorld.z) * 16.0), 7.0, 3.0)));
-  float crystal = 1.0 + step(0.5, n.y) * 0.12 * step(0.9, hash(floor(vWorld * 30.0)));
+  float crystal = 1.0 + step(0.5, n.y) * 0.07 * step(0.92, hash(floor(vWorld * 30.0)));
   vec3 albedo = vColor * blotch * grain * strata * streak * crystal;
   // Hemisphere ambient: sapphire sky above, deep teal bounce below.
   vec3 hemi = mix(vec3(0.13, 0.26, 0.40), vec3(0.52, 0.72, 0.95), n.y * 0.5 + 0.5);
@@ -88,8 +92,10 @@ void main() {
   // saturation lift so the emerald coat and red scarf sing at
   // contact-sheet size without washing the ice
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
-  // Stage 8, visual maximum: saturation 1.22 -> 1.3, jewel ice.
-  color = mix(vec3(luma), color, 1.3);
+  // Polish round 6: saturation eased 1.3 -> 1.22; the deeper
+  // corridor palette carries the jewel now, and the coat and
+  // scarf stop clipping into flat orange-green.
+  color = mix(vec3(luma), color, 1.22);
   // split tone, the luxury grade: teal-sapphire shadows,
   // champagne highlights, so the frame reads graded, not raw
   color = mix(color * vec3(0.88, 1.02, 1.14), color * vec3(1.10, 1.02, 0.88),

@@ -31,14 +31,25 @@ export function buildWavingFlag(batch, x, z, wavePhase) {
       [x1, top - taper - 0.035 + lift1, z - 0.012],
     ], shadeColor(cloth, 0.78), [0, 0.25, -1]);
   }
-  // cream stripe across the middle segment
+  // Cream stripe across the middle segment, taller in polish
+  // round 6: from the tilted camera the cloth foreshortens into
+  // a red bar, and the stripe is what proves it is a flag.
   const stripeLift = Math.sin(wavePhase + 1.35) * 0.06;
   addQuad(batch, [
-    [x + 0.36, top - 0.2 + stripeLift, z + 0.006],
-    [x + 0.66, top - 0.25 + stripeLift, z + 0.006],
-    [x + 0.66, top - 0.35 + stripeLift, z + 0.006],
-    [x + 0.36, top - 0.3 + stripeLift, z + 0.006],
+    [x + 0.34, top - 0.14 + stripeLift, z + 0.006],
+    [x + 0.68, top - 0.19 + stripeLift, z + 0.006],
+    [x + 0.68, top - 0.4 + stripeLift, z + 0.006],
+    [x + 0.34, top - 0.35 + stripeLift, z + 0.006],
   ], [0.98, 0.94, 0.84], [0, 0.25, 1]);
+  // gold sun disc stitched over the stripe, both faces
+  for (const face of [0.014, -0.02]) {
+    addQuad(batch, [
+      [x + 0.44, top - 0.2 + stripeLift, z + face],
+      [x + 0.58, top - 0.22 + stripeLift, z + face],
+      [x + 0.58, top - 0.36 + stripeLift, z + face],
+      [x + 0.44, top - 0.34 + stripeLift, z + face],
+    ], PALETTE.star, [0, 0.25, face > 0 ? 1 : -1]);
+  }
   // gold hem at the fly end
   const hemLift = Math.sin(wavePhase + 2.7) * 0.135;
   addQuad(batch, [

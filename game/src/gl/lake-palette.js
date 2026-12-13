@@ -5,9 +5,12 @@ export const PALETTE = {
   // Stage 4, visual maximum: corridor ice deepened toward jewel
   // teal so the pale route no longer washes out against the walls
   // and the dark crack cores and warm trail read at a glance.
-  corridor: [0.30, 0.72, 0.86],
-  corridorAlt: [0.32, 0.64, 0.80],
-  corridorHeart: [0.58, 0.86, 0.94],
+  // Polish round 6: one step deeper again, so the corridor is
+  // jewel water between sapphire walls and the amber trail and
+  // dark crack cores carry the frame.
+  corridor: [0.24, 0.66, 0.82],
+  corridorAlt: [0.2, 0.56, 0.76],
+  corridorHeart: [0.45, 0.8, 0.9],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],
@@ -44,8 +47,10 @@ export const PALETTE = {
   star: [1.0, 0.85, 0.25],
   // Stage 6, visual maximum: the plain is blue-shadowed snow,
   // not a grey-white void at the frame edge.
-  snowfield: [0.84, 0.90, 0.99],
-  snowShore: [0.76, 0.86, 0.97],
+  // Polish round 6: blue-shadowed plain, never a white void
+  // competing with the corridor at the frame edge.
+  snowfield: [0.7, 0.8, 0.95],
+  snowShore: [0.6, 0.74, 0.91],
   pineGreen: [0.10, 0.34, 0.30],
   fog: [0.10, 0.20, 0.34],
   sky: [0.05, 0.13, 0.32],

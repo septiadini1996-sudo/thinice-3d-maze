@@ -72,14 +72,16 @@ export function buildExitFlag(batch, exit, wavePhase) {
   addEllipsoid(batch, x, 1.74, z, 0.095, 0.095, 0.095, PALETTE.star, 12, 9);
   addCapsule(batch, [x, 1.8, z], [x, 2.35, z], 0.016, 0.004,
     [1.0, 0.86, 0.45], 6);
-  addEllipsoid(batch, x, 0.05, z, 0.2, 0.09, 0.2,
-    shadeColor(PALETTE.wallSnow, 0.96), 10, 6);
+  addEllipsoid(batch, x, 0.04, z, 0.16, 0.07, 0.16,
+    shadeColor(PALETTE.wallSnow, 0.82), 10, 6);
   buildWavingFlag(batch, x, z, wavePhase);
-  // golden ring of stones marking the exit tile
+  // golden ring of stones marking the exit tile, smaller and
+  // flatter in polish round 6 so the ring frames the tile
+  // instead of reading as scattered eggs around the pole
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
-    addEllipsoid(batch, x + Math.cos(a) * 0.4, 0.035, z + Math.sin(a) * 0.4,
-      0.085, 0.05, 0.07, shadeColor([0.92, 0.76, 0.4], 0.9 + (i % 3) * 0.08), 8, 5);
+    addEllipsoid(batch, x + Math.cos(a) * 0.42, 0.028, z + Math.sin(a) * 0.42,
+      0.065, 0.038, 0.055, shadeColor([0.92, 0.76, 0.4], 0.88 + (i % 3) * 0.08), 8, 5);
   }
   addGradientDisc(batch, x, 0.018, z, 0.72, 0.72, [0.99, 0.86, 0.5],
     PALETTE.corridor, 6, 20);

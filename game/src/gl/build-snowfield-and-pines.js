@@ -32,9 +32,10 @@ export function buildSnowfield(batch, grid) {
     const z = side === 2 ? -out : side === 3 ? grid.height - 1 + out
       : along * (grid.height - 1);
     const r = 0.4 + ((i * 11) % 5) / 9;
-    // rounded wind drift, not a pyramid
+    // Rounded wind drift, not a pyramid; blue-shadowed in polish
+    // round 6 so the plain edge never outshines the corridor.
     addEllipsoid(batch, x, -0.08, z, r, 0.16 + ((i * 7) % 4) / 22, r * 0.78,
-      shadeColor(PALETTE.wallSnow, 0.92), 9, 5);
+      shadeColor(PALETTE.wallSnow, 0.78), 9, 5);
   }
   // Stage 7: wind streaks combed across the plain — long low
   // blue-white ellipsoids outside the maze, so the snowfield has
@@ -75,21 +76,23 @@ function pineTree(batch, x, z, scale, shade) {
   // Stage 7: snow resting ON each tier surface where the overhead
   // camera can see it — rings ride the cone slope, not buried
   // inside it — plus a snow cap disc on every tier top.
-  addRing(batch, x, 0.78 * scale, z, dir, side, 0.52 * scale, 0.085 * scale,
-    shadeColor(PALETTE.wallSnow, 0.94), 1, 1, 12, 5);
-  addRing(batch, x, 1.32 * scale, z, dir, side, 0.38 * scale, 0.075 * scale,
-    shadeColor(PALETTE.wallSnow, 0.96), 1, 1, 12, 5);
-  addRing(batch, x, 1.8 * scale, z, dir, side, 0.24 * scale, 0.06 * scale,
-    shadeColor(PALETTE.wallSnow, 0.98), 1, 1, 12, 5);
-  addEllipsoid(batch, x, 1.24 * scale, z, 0.3 * scale, 0.07 * scale, 0.3 * scale,
-    shadeColor(PALETTE.wallSnow, 0.9), 10, 5);
-  addEllipsoid(batch, x, 1.74 * scale, z, 0.2 * scale, 0.06 * scale, 0.2 * scale,
-    shadeColor(PALETTE.wallSnow, 0.93), 10, 5);
+  // Polish round 6: pine snow dimmed into blue shadow — bright
+  // rings made every tree a stack of white donuts from above.
+  addRing(batch, x, 0.78 * scale, z, dir, side, 0.52 * scale, 0.07 * scale,
+    shadeColor(PALETTE.wallSnow, 0.8), 1, 1, 12, 5);
+  addRing(batch, x, 1.32 * scale, z, dir, side, 0.38 * scale, 0.062 * scale,
+    shadeColor(PALETTE.wallSnow, 0.82), 1, 1, 12, 5);
+  addRing(batch, x, 1.8 * scale, z, dir, side, 0.24 * scale, 0.05 * scale,
+    shadeColor(PALETTE.wallSnow, 0.84), 1, 1, 12, 5);
+  addEllipsoid(batch, x, 1.24 * scale, z, 0.26 * scale, 0.06 * scale, 0.26 * scale,
+    shadeColor(PALETTE.wallSnow, 0.78), 10, 5);
+  addEllipsoid(batch, x, 1.74 * scale, z, 0.17 * scale, 0.05 * scale, 0.17 * scale,
+    shadeColor(PALETTE.wallSnow, 0.8), 10, 5);
   addEllipsoid(batch, x, 2.24 * scale, z, 0.13 * scale, 0.16 * scale, 0.13 * scale,
     PALETTE.wallSnow, 9, 6);
   // rounded snow mound at the roots
   addEllipsoid(batch, x, -0.08, z, 0.62 * scale, 0.18 * scale, 0.55 * scale,
-    shadeColor(PALETTE.wallSnow, 0.94), 10, 5);
+    shadeColor(PALETTE.wallSnow, 0.8), 10, 5);
   // moon shadow pooled to the south-east, grounding the tree
   addGradientDisc(batch, x + 0.35 * scale, -0.06, z + 0.3 * scale,
     0.85 * scale, 0.7 * scale, [0.42, 0.58, 0.74], PALETTE.snowfield, 4, 14);
