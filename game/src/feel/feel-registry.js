@@ -23,6 +23,9 @@ import { breathCloud } from './breath-cloud.js';
 import { shadowBlob } from './shadow-blob.js';
 import { winConfettiSnow } from './win-confetti-snow.js';
 import { traumaShake } from './trauma-shake.js';
+import { cracksSnapAndSing } from './cracks-snap-and-sing.js';
+import { numbersThatLand } from './numbers-that-land.js';
+import { skaterSnapsIntoPlace } from './skater-snaps-into-place.js';
 export const FEEL_EFFECTS = [
   crackGlowPulse, tileTiltCollapse, shardScatter, lanternLightSweep,
   snowfallLayers, skateGlideEase, wallSnowCap, fogBreathing, flagWave,
@@ -30,5 +33,6 @@ export const FEEL_EFFECTS = [
   wrongTurnSting, gateLanternSway, footprintsInSnow, mountainInkRidges,
   paperGrainPanels, dangerPips, medallionShine, iceSparkle, breathCloud,
   shadowBlob, winConfettiSnow, traumaShake,
+  cracksSnapAndSing, numbersThatLand, skaterSnapsIntoPlace,
 ];
 export const feelCount = () => FEEL_EFFECTS.length;

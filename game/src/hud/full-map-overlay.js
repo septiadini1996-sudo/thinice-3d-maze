@@ -2,6 +2,7 @@ import { creamPanel } from './cream-panel.js';
 import { tileAt, ICE } from '../core/tile-grid.js';
 import { mapFilledPercent } from '../state/map-that-fills.js';
 import { exitIsSeen } from '../state/fog-of-the-lake.js';
+import { drawCodex } from './codex-of-the-lake.js';
 // Full map: explored ice in ink, the rest faint pencil.
 export function drawFullMap(ctx, run, width, height) {
   ctx.fillStyle = 'rgba(10,26,42,0.6)';
@@ -15,7 +16,7 @@ export function drawFullMap(ctx, run, width, height) {
   ctx.fillStyle = '#3a2a18';
   ctx.font = 'bold 30px Georgia, serif';
   ctx.fillText('MAP ' + mapFilledPercent(run.explored) + '% FILLED', width / 2, y + 62);
-  const gx = x + 40, gy = y + 92, gw = w - 80, gh = h - 150;
+  const gx = x + 40, gy = y + 92, gw = w - 80, gh = h - 216;
   const cw = gw / run.grid.width, ch = gh / run.grid.height;
   ctx.fillStyle = '#e9dfc6'; ctx.fillRect(gx, gy, gw, gh);
   for (let ty = 0; ty < run.grid.height; ty++) for (let tx = 0; tx < run.grid.width; tx++) {
@@ -35,6 +36,7 @@ export function drawFullMap(ctx, run, width, height) {
   ctx.arc(gx + (run.player.x + 0.5) * cw, gy + (run.player.y + 0.5) * ch, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 2; ctx.stroke();
+  drawCodex(ctx, x + 40, y + h - 116, w - 80);
   ctx.fillStyle = '#0f5b63';
   ctx.font = 'bold 15px Georgia, serif';
   ctx.fillText('[M] CLOSE MAP', width / 2, y + h - 24);

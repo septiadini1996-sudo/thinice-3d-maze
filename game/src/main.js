@@ -14,7 +14,8 @@ import { crackSound, chimeSound } from './audio/ice-sounds.js';
 import { stageShot, addWrongTurns } from './scenes/stage-the-shots.js';
 import { feelCount } from './feel/feel-registry.js';
 import { MODES, weatherForLake } from './data/catalogue-extras.js';
-import { lerp, easeOutCubic } from './core/clamp-and-lerp.js';
+import { lerp } from './core/clamp-and-lerp.js';
+import { snapIntoPlace } from './feel/skater-snaps-into-place.js';
 import { drawFogVignette } from './hud/fog-vignette.js';
 import { traumaShake } from './feel/trauma-shake.js';
 
@@ -90,7 +91,7 @@ function frame(now) {
     }
     if (run.glide) {
       run.glide.t += dt / 0.19;
-      const e = easeOutCubic(run.glide.t);
+      const e = snapIntoPlace(run.glide.t);
       run.renderPos = {
         x: lerp(run.glide.from.x, run.glide.to.x, e),
         y: lerp(run.glide.from.y, run.glide.to.y, e),
@@ -105,7 +106,7 @@ function frame(now) {
   drawHud(time);
   requestAnimationFrame(frame);
 }
-function drawHud() {
+function drawHud(time) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = hudCanvas.clientWidth, h = hudCanvas.clientHeight;
   if (hudCanvas.width !== w * dpr) { hudCanvas.width = w * dpr; hudCanvas.height = h * dpr; }
@@ -114,7 +115,7 @@ function drawHud() {
   if (screen === 'menu') { drawAtlas(hud, lake, w, h); return; }
   drawFogVignette(hud, w, h);
   drawLedger(hud, run);
-  drawBanner(hud, run, w);
+  drawBanner(hud, run, w, time);
   drawMinimap(hud, run, w);
   drawToolsAndFooter(hud, run, w, h);
   drawMessage(hud, run, w, h);

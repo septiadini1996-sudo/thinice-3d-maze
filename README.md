@@ -9,6 +9,8 @@ near. The camera follows the keeper over walls taller than she is.
 - 12 maze types, 12 tools, 3 modes
 - 360 shells, 360 stars, 36 badges
 - Map fills as you go; every run timed and counted
+- PLAN preview prints the next step's cost; ICE INTENT forecasts
+  NEXT crack, THEN collapse; codex counts 975 things on the ice
 - Every lake proven beatable by the solver in the selftest
 
 Play: open `game/index.html` through any static server.

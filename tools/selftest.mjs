@@ -14,6 +14,10 @@ import { scoreRun, gradeForScore } from '../game/src/core/score-the-run.js';
 import { WALL_HEIGHT } from '../game/src/gl/build-walls-and-floor.js';
 import { SKATER_HEIGHT } from '../game/src/gl/build-the-skater.js';
 import { feelCount } from '../game/src/feel/feel-registry.js';
+import { planLine } from '../game/src/plan/route-plan-preview.js';
+import { intentLine } from '../game/src/plan/ice-intent-next-then.js';
+import { depthTotal } from '../game/src/plan/depth-you-can-count.js';
+import { snapIntoPlace } from '../game/src/feel/skater-snaps-into-place.js';
 
 let passed = 0, failed = 0;
 const check = (name, ok) => { if (ok) { passed++; } else { failed++; console.log('FAIL', name); } };
@@ -29,7 +33,9 @@ check('3 modes', MODES.length === 3);
 check('12 weathers', WEATHERS.length === 12);
 check('12 gear', GEAR.length === 12);
 check('12 events', EVENTS.length === 12);
-check('25 feel effects', feelCount() === 25);
+check('28 feel effects', feelCount() === 28);
+check('975 counted things', depthTotal() === 975);
+check('snap settles at 1', snapIntoPlace(1) === 1 && snapIntoPlace(0) === 0);
 check('skater shorter than walls', SKATER_HEIGHT < WALL_HEIGHT);
 
 // every sampled lake solvable, bot walks route to exit
@@ -67,6 +73,8 @@ const early = run.route[2];
 check('early tile collapsed to open water', isOpenWater(run.trail, early.x, early.y));
 check('recent tile only cracked', stageAt(run.trail, run.route[run.steps - 2].x, run.route[run.steps - 2].y) <= 1);
 check('map fills as you go', mapFilledPercent(run.explored) > 5);
+check('plan preview prints arithmetic', planLine(run).startsWith('PLAN: STEP '));
+check('ice intent forecasts next then', intentLine(run).includes('NEXT:') && intentLine(run).includes('THEN:'));
 
 // wall refuses, score formula sane
 const wallRun = makeRun(85);
