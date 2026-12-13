@@ -57,7 +57,7 @@ void main() {
   color += albedo * vec3(0.75, 0.85, 1.05) * diffuse * 0.52;
   vec3 halfVec = normalize(moonDir + viewDir);
   float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * step(0.5, n.y);
-  color += vec3(0.65, 0.8, 1.0) * spec * 0.55;
+  color += vec3(0.65, 0.8, 1.0) * spec * 0.72;
   // Rim light: aurora-tinted edge glow separates walls from the night.
   float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
   color += vec3(0.3, 0.75, 0.65) * rim * 0.26;
@@ -71,7 +71,7 @@ void main() {
   float falloff = flicker / (1.0 + lanternDist * lanternDist * 0.42);
   float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
   color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 2.2;
-  color += vec3(1.0, 0.72, 0.38) * falloff * 0.2;
+  color += vec3(1.0, 0.72, 0.38) * falloff * 0.3;
   // contact shadow: upright faces darken toward their base, and
   // up-facing ice darkens near wall feet via a soft AO band
   color *= 1.0 - upright * 0.3 * (1.0 - clamp(vWorld.y, 0.0, 1.0));
@@ -79,8 +79,11 @@ void main() {
   // contact-sheet size without washing the ice
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
   color = mix(vec3(luma), color, 1.14);
-  // Fog, then ACES filmic tone mapping for a graded, expensive frame.
+  // Stage 6: aerial depth — distant ice cools toward blue before
+  // the fog takes it, so near and far walls separate by colour.
   float fog = smoothstep(uFogNear, uFogFar, dist);
+  color = mix(color, color * vec3(0.78, 0.9, 1.14), fog * 0.55);
+  // Fog, then ACES filmic tone mapping for a graded, expensive frame.
   color = mix(color, uFogColor, fog * 0.58);
   color = aces(color * 0.86);
   color = pow(color, vec3(0.92));

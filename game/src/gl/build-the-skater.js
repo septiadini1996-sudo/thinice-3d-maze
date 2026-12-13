@@ -71,16 +71,25 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
       alongX ? 0.22 : 0.016, 0.014, alongX ? 0.016 : 0.22, PALETTE.blade);
     const cuff = at(stride, s * 0.19, 0.145 + Math.max(0, bob * s));
     addEllipsoid(batch, cuff[0], cuff[1], cuff[2], 0.085, 0.045, 0.085, PALETTE.furTrim);
+    // Stage 5: snow spray kicked up behind each blade, three
+    // shrinking puffs trailing the stride so motion reads in stills.
+    for (let i = 0; i < 3; i++) {
+      const spray = at(stride - 0.16 - i * 0.11, s * (0.19 + i * 0.035),
+        0.045 + i * 0.035 + Math.max(0, bob * s));
+      const r = 0.055 - i * 0.013;
+      addEllipsoid(batch, spray[0], spray[1], spray[2], r, r * 0.7, r,
+        shadeColor(PALETTE.frost, 0.92 - i * 0.1), 8, 5);
+    }
   }
   // Stage 2: the coat is one lathed bell, colour grading from the
   // dark hem up to the lit chest, wider across than front to back.
   addLathe(batch, x, z, dir, side, [
     [0.02, 0.22 + bob, PALETTE.coatDark],
     [0.3, 0.235 + bob, PALETTE.coatDark],
-    [0.355, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
-    [0.34, 0.37 + bob, PALETTE.coat],
-    [0.335, 0.44 + bob, PALETTE.coat],
-    [0.315, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
+    [0.375, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
+    [0.36, 0.37 + bob, PALETTE.coat],
+    [0.352, 0.44 + bob, PALETTE.coat],
+    [0.33, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
     [0.28, 0.585 + bob, PALETTE.coatLight],
     [0.19, 0.63 + bob, PALETTE.coatLight],
     [0.05, 0.645 + bob, PALETTE.coat],
@@ -147,12 +156,12 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   addRing(batch, x, 0.65 + bob, z, dir, side, 0.19, 0.068, PALETTE.scarf, 1, 0.85);
   const flutter = Math.sin(bobPhase * 1.7) * 0.06;
   const tailA = at(-0.2, flutter * 0.4, 0.63 + bob);
-  const tailB = at(-0.42, flutter, 0.52 + bob);
-  const tailC = at(-0.58, flutter * 1.7, 0.4 + bob);
-  addCapsule(batch, tailA, tailB, 0.062, 0.054, PALETTE.scarf);
-  addCapsule(batch, tailB, tailC, 0.054, 0.042, PALETTE.scarfDark);
+  const tailB = at(-0.46, flutter, 0.54 + bob);
+  const tailC = at(-0.68, flutter * 1.8, 0.42 + bob);
+  addCapsule(batch, tailA, tailB, 0.066, 0.056, PALETTE.scarf);
+  addCapsule(batch, tailB, tailC, 0.056, 0.044, PALETTE.scarfDark);
   for (const off of [-0.045, 0, 0.045]) {
-    const fringeEnd = at(-0.66, flutter * 1.7 + off, 0.33 + bob);
+    const fringeEnd = at(-0.78, flutter * 1.8 + off, 0.34 + bob);
     addCapsule(batch, tailC, fringeEnd, 0.016, 0.01, PALETTE.furTrim, 7);
   }
   // Stage 4: spherical head, hair cap behind, face on the front,
@@ -179,6 +188,14 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   const nose = at(0.15, 0, 0.675 + bob);
   addEllipsoid(batch, nose[0], nose[1], nose[2], 0.028, 0.032, 0.028,
     shadeColor(PALETTE.skin, 0.94), 10, 8);
+  // Stage 5: breath cloud drifting from the mouth, two pale puffs
+  // swelling and fading ahead of the face in the cold air.
+  for (let i = 0; i < 2; i++) {
+    const puff = at(0.24 + i * 0.13, (i - 0.5) * 0.05, 0.64 + i * 0.045 + bob);
+    const r = 0.04 + i * 0.028;
+    addEllipsoid(batch, puff[0], puff[1], puff[2], r, r * 0.75, r,
+      shadeColor(PALETTE.frost, 0.96 - i * 0.14), 9, 6);
+  }
   const mouth = at(0.14, 0, 0.625 + bob);
   addEllipsoid(batch, mouth[0], mouth[1], mouth[2],
     alongX ? 0.018 : 0.04, 0.014, alongX ? 0.04 : 0.018, [0.55, 0.25, 0.2], 10, 8);

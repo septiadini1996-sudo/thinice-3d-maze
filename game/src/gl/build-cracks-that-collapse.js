@@ -27,43 +27,52 @@ function stroke(batch, x1, z1, x2, z2, width, lift, color) {
   ], color);
 }
 function crackWeb(batch, x, y, reach, rimColor) {
-  // Arm count varies per tile so the trail never reads as stamped
-  // starbursts: five to seven splits, each its own length.
-  const arms = 5 + Math.floor(hash2(x, y, 99) * 3);
-  for (let i = 0; i < arms; i++) {
-    const angle = (i / arms) * Math.PI * 2 + hash2(x, y, i) * 0.7;
-    const len = reach * (0.55 + hash2(x + i, y, 21) * 0.5);
-    // two-segment arm with a kink, like ice splitting under load
-    const mx = x + Math.cos(angle) * len * 0.55;
-    const mz = y + Math.sin(angle) * len * 0.55;
-    const bend = angle + (hash2(x, y + i, 22) - 0.5) * 0.9;
-    const ex = mx + Math.cos(bend) * len * 0.5;
-    const ez = mz + Math.sin(bend) * len * 0.5;
-    stroke(batch, x, y, mx, mz, 0.058, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.042, 0.02, rimColor);
-    stroke(batch, x, y, mx, mz, 0.03, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.026, 0.027, PALETTE.crackCore);
-    // frost chips kicked up along the split, rounded shards
-    addEllipsoid(batch, mx, 0.035, mz, 0.05, 0.028, 0.04, PALETTE.frost, 7, 5);
-    addEllipsoid(batch, ex, 0.03, ez, 0.038, 0.022, 0.03, rimColor, 7, 5);
-    // hairline fork off the kink
-    const fork = bend + (i % 2 ? 0.8 : -0.8);
-    const fx = mx + Math.cos(fork) * len * 0.34;
-    const fz = mz + Math.sin(fork) * len * 0.34;
-    stroke(batch, mx, mz, fx, fz, 0.026, 0.02, rimColor);
-    stroke(batch, mx, mz, fx, fz, 0.012, 0.027, PALETTE.crackCore);
+  // Stage 4: one main split runs across the tile as a jagged
+  // polyline, with shorter branches forking off it — ice tearing
+  // along a line of weakness, not a stamped starburst spider.
+  const angle = hash2(x, y, 99) * Math.PI;
+  const ux = Math.cos(angle), uz = Math.sin(angle);
+  const px = -uz, pz = ux;
+  const pts = [];
+  for (let i = 0; i <= 4; i++) {
+    const t = (i / 4 - 0.5) * 2 * reach;
+    const wobble = (hash2(x + i, y, 21) - 0.5) * 0.22 * (i > 0 && i < 4 ? 1 : 0.3);
+    pts.push([x + ux * t + px * wobble, y + uz * t + pz * wobble]);
   }
-  // impact crater: gradient frost pool, dark heart, raised rim beads
-  addGradientDisc(batch, x, 0.018, y, 0.19, 0.19, rimColor, PALETTE.corridor, 5, 16);
-  addEllipsoid(batch, x, 0.026, y, 0.06, 0.018, 0.06, PALETTE.crackCore, 9, 5);
-  // a second, fainter echo ring where the shockwave stopped
-  addGradientDisc(batch, x, 0.014, y, 0.34, 0.34,
+  for (let i = 0; i < 4; i++) {
+    const taper = 1 - Math.abs(i - 1.5) * 0.22;
+    stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
+      0.062 * taper, 0.02, rimColor);
+    stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
+      0.034 * taper, 0.027, PALETTE.crackCore);
+  }
+  // branches fork off the inner points, alternating sides
+  for (let i = 1; i <= 3; i++) {
+    const sideSign = i % 2 ? 1 : -1;
+    const blen = reach * (0.42 + hash2(x, y + i, 22) * 0.3);
+    const ba = angle + sideSign * (0.7 + hash2(x + i, y, 23) * 0.5);
+    const mx = pts[i][0] + Math.cos(ba) * blen * 0.55;
+    const mz = pts[i][1] + Math.sin(ba) * blen * 0.55;
+    const bend = ba + sideSign * 0.45;
+    const ex = mx + Math.cos(bend) * blen * 0.5;
+    const ez = mz + Math.sin(bend) * blen * 0.5;
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.04, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.028, 0.02, rimColor);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.02, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.014, 0.027, PALETTE.crackCore);
+    addEllipsoid(batch, mx, 0.033, mz, 0.042, 0.024, 0.034, PALETTE.frost, 7, 5);
+  }
+  // frost chips kicked up along the main split
+  for (let i = 1; i <= 3; i++) {
+    addEllipsoid(batch, pts[i][0], 0.035, pts[i][1], 0.045, 0.026, 0.036,
+      PALETTE.frost, 7, 5);
+  }
+  // impact crater at the split centre: gradient frost pool, dark
+  // heart, and a fainter echo ring where the shockwave stopped
+  addGradientDisc(batch, x, 0.018, y, 0.17, 0.17, rimColor, PALETTE.corridor, 5, 16);
+  addEllipsoid(batch, x, 0.026, y, 0.055, 0.018, 0.055, PALETTE.crackCore, 9, 5);
+  addGradientDisc(batch, x, 0.014, y, 0.32, 0.32,
     shadeColor(rimColor, 0.75), PALETTE.corridor, 4, 18);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + hash2(x, y, 71 + i);
-    addEllipsoid(batch, x + Math.cos(a) * 0.15, 0.032, y + Math.sin(a) * 0.15,
-      0.035, 0.024, 0.03, PALETTE.frost, 7, 5);
-  }
 }
 function collapsingTile(batch, x, y, time) {
   const tilt = 0.16 + Math.sin(time * 9 + x * 3) * 0.03;
