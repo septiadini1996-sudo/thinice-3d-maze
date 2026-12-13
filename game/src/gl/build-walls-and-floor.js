@@ -1,4 +1,5 @@
 import { addBox, addQuad } from './box-batch.js';
+import { addEllipsoid } from './rounded-primitives.js';
 import { PALETTE, shadeColor, mixColor } from './lake-palette.js';
 import { tileAt, WALL } from '../core/tile-grid.js';
 import { stageAt } from '../state/crack-trail.js';
@@ -41,11 +42,20 @@ function buildWall(batch, x, y, wallAt) {
   // Stage 3: snow as a clustered drift — three shrinking, offset
   // mounds — never one flat grey rectangle.
   const dx = (h - 0.5) * 0.44, dz = (h2 - 0.5) * 0.44;
-  const drift = (ox, oz, w, d, lift, shade) => addBox(batch, x + ox, WALL_HEIGHT + lift, y + oz,
-    w, 0.035, d, shadeColor(PALETTE.wallSnow, shade));
-  drift(dx, dz, 0.44 + h * 0.3, 0.3 + h2 * 0.34, 0.04, 0.72 + h2 * 0.1);
-  drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55, 0.26 + h2 * 0.2, 0.2 + h * 0.2, 0.07, 0.8 + h * 0.06);
-  if (h3 > 0.45) drift(-dx * 1.25, -dz * 1.15, 0.3, 0.22, 0.035, 0.68);
+  // Rounded snow mounds, smooth normals grading pixel by pixel —
+  // no grey slab survives on a wall top.
+  const drift = (ox, oz, rx, rz, lift, shade) => addEllipsoid(
+    batch, x + ox, WALL_HEIGHT + lift, y + oz, rx, 0.04, rz,
+    shadeColor(mixColor(PALETTE.frost, PALETTE.wallSnow, 0.55), shade), 8, 5);
+  drift(dx, dz, 0.19 + h * 0.11, 0.15 + h2 * 0.11, 0.028, 0.82 + h2 * 0.1);
+  drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55, 0.12 + h2 * 0.07, 0.1 + h * 0.07, 0.05, 0.9 + h * 0.05);
+  if (h3 > 0.45) drift(-dx * 1.25, -dz * 1.15, 0.13, 0.1, 0.024, 0.78);
+  // frost blobs softening two top corners, hash-chosen
+  const cx = h > 0.5 ? 0.4 : -0.4, cz = h2 > 0.5 ? 0.4 : -0.4;
+  addEllipsoid(batch, x + cx, WALL_HEIGHT + 0.025, y + cz, 0.13, 0.04, 0.13,
+    shadeColor(PALETTE.frost, 0.8 + h3 * 0.15), 7, 4);
+  addEllipsoid(batch, x - cx, WALL_HEIGHT + 0.02, y - cz, 0.1, 0.032, 0.1,
+    shadeColor(PALETTE.frost, 0.72 + h * 0.15), 7, 4);
   // diagonal frost inlay across the top panel, hash-angled
   const ia = h * Math.PI, ir = 0.3;
   const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
@@ -92,13 +102,20 @@ function buildFloor(batch, run, x, y) {
   // skate grooves: two pale parallel scores across the tile
   vein(batch, x, y - 0.14, h3 * Math.PI, 0.4, PALETTE.bubble, 0.012, 0.014);
   vein(batch, x, y + 0.14, h3 * Math.PI, 0.4, PALETTE.iceVeinDeep, 0.01, 0.014);
-  // Frozen air bubbles rising through the ice.
+  // Frozen air bubbles rising through the ice, round not square.
   for (let i = 0; i < 3; i++) {
     const bx = x + (hash2(x, y + i, 11) - 0.5) * 0.7;
     const bz = y + (hash2(x + i, y, 12) - 0.5) * 0.7;
-    const s = 0.035 + hash2(x + i, y + i, 13) * 0.04;
-    addBox(batch, bx, 0.012, bz, s, 0.012, s, PALETTE.bubble);
+    const s = 0.02 + hash2(x + i, y + i, 13) * 0.025;
+    addEllipsoid(batch, bx, 0.012, bz, s, 0.01, s, PALETTE.bubble, 7, 4);
   }
+  // Stage 3 detail: frost bloom creeping from one tile corner,
+  // a flat rounded patch with a smaller bright heart.
+  const fx = x + (h > 0.5 ? 0.34 : -0.34), fz = y + (h2 > 0.5 ? 0.34 : -0.34);
+  addEllipsoid(batch, fx, 0.01, fz, 0.2 + h3 * 0.08, 0.014, 0.16 + h * 0.07,
+    shadeColor(PALETTE.frost, 0.88), 8, 4);
+  addEllipsoid(batch, fx, 0.018, fz, 0.11, 0.012, 0.09,
+    shadeColor(PALETTE.bubble, 0.96), 8, 4);
 }
 function vein(batch, cx, cz, angle, reach, color, width, lift) {
   const dx = Math.cos(angle) * reach, dz = Math.sin(angle) * reach;

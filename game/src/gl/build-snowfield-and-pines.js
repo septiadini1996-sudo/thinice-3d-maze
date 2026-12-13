@@ -1,4 +1,5 @@
-import { addBox, addPyramid } from './box-batch.js';
+import { addBox } from './box-batch.js';
+import { addEllipsoid, addCapsule, addLathe, addRing } from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
 // Snowfield the lake sits in: drifts and pines ring the maze so it
 // rests on winter ground instead of floating in the night sky.
@@ -29,26 +30,45 @@ export function buildSnowfield(batch, grid) {
     const z = side === 2 ? -out : side === 3 ? grid.height - 1 + out
       : along * (grid.height - 1);
     const r = 0.4 + ((i * 11) % 5) / 9;
-    addPyramid(batch, x, -0.1, z, r, 0.22 + ((i * 7) % 4) / 18, PALETTE.wallSnow);
+    // rounded wind drift, not a pyramid
+    addEllipsoid(batch, x, -0.08, z, r, 0.16 + ((i * 7) % 4) / 22, r * 0.78,
+      shadeColor(PALETTE.wallSnow, 0.92), 9, 5);
   }
   // snow sparkle scattered on the plain
   for (let i = 0; i < 90; i++) {
     const x = cx + (((i * 53) % 41) - 20) * 0.85;
     const z = cz + (((i * 29) % 37) - 18) * 0.85;
     if (x > -1.6 && x < grid.width + 0.6 && z > -1.6 && z < grid.height + 0.6) continue;
-    addBox(batch, x, -0.08, z, 0.09, 0.03, 0.09, [1, 1, 1]);
+    addEllipsoid(batch, x, -0.08, z, 0.055, 0.02, 0.055, [1, 1, 1], 7, 4);
   }
 }
 function pineTree(batch, x, z, scale, shade) {
   const green = shadeColor(PALETTE.pineGreen, shade);
-  // trunk, then three stacked tiers with snow dusted on top
-  addBox(batch, x, 0.22 * scale, z, 0.16 * scale, 0.5 * scale, 0.16 * scale, PALETTE.gateWood);
-  addPyramid(batch, x, 0.34 * scale, z, 0.72 * scale, 0.95 * scale, green);
-  addPyramid(batch, x, 0.92 * scale, z, 0.55 * scale, 0.85 * scale, shadeColor(green, 1.08));
-  addPyramid(batch, x, 1.44 * scale, z, 0.37 * scale, 0.75 * scale, shadeColor(green, 1.16));
-  addPyramid(batch, x, 1.98 * scale, z, 0.2 * scale, 0.3 * scale, PALETTE.wallSnow);
-  // snow mound at the roots
-  addPyramid(batch, x, -0.1, z, 0.62 * scale, 0.22 * scale, PALETTE.wallSnow);
+  const dir = [1, 0], side = [0, 1];
+  // Stage 2 detail: capsule trunk, lathed drooping tiers with snow
+  // rings resting on each skirt — a real tree silhouette, no pyramids.
+  addCapsule(batch, [x, -0.05, z], [x, 0.55 * scale, z],
+    0.11 * scale, 0.075 * scale, PALETTE.gateWood, 8);
+  const tier = (baseY, radius, height, color) => addLathe(batch, x, z, dir, side, [
+    [radius * 0.92, baseY, shadeColor(color, 0.78)],
+    [radius, baseY + height * 0.16, color],
+    [radius * 0.72, baseY + height * 0.55, shadeColor(color, 1.1)],
+    [radius * 0.38, baseY + height * 0.85, shadeColor(color, 1.2)],
+    [0.02, baseY + height, shadeColor(color, 1.28)],
+  ], 1, 1, 12);
+  tier(0.3 * scale, 0.78 * scale, 1.0 * scale, green);
+  tier(0.92 * scale, 0.58 * scale, 0.9 * scale, shadeColor(green, 1.08));
+  tier(1.46 * scale, 0.38 * scale, 0.8 * scale, shadeColor(green, 1.16));
+  // snow resting on each tier skirt and crowning the tip
+  addRing(batch, x, 0.46 * scale, z, dir, side, 0.62 * scale, 0.07 * scale,
+    shadeColor(PALETTE.wallSnow, 0.94), 1, 1, 12, 5);
+  addRing(batch, x, 1.06 * scale, z, dir, side, 0.45 * scale, 0.06 * scale,
+    shadeColor(PALETTE.wallSnow, 0.96), 1, 1, 12, 5);
+  addEllipsoid(batch, x, 2.24 * scale, z, 0.13 * scale, 0.16 * scale, 0.13 * scale,
+    PALETTE.wallSnow, 9, 6);
+  // rounded snow mound at the roots
+  addEllipsoid(batch, x, -0.08, z, 0.62 * scale, 0.18 * scale, 0.55 * scale,
+    shadeColor(PALETTE.wallSnow, 0.94), 10, 5);
 }
 export function buildPines(batch, grid) {
   // a loose forest ring beyond the walls; gaps at the west gate row

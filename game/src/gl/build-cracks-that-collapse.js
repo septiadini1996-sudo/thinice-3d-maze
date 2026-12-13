@@ -1,4 +1,5 @@
 import { addBox, addQuad } from './box-batch.js';
+import { addEllipsoid, addCapsule, addGradientDisc } from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
 // Cracks are double-struck so they read on pale ice: a bright frost
 // rim with a near-black core inside it. Fresh cracks rim white;
@@ -36,13 +37,13 @@ function crackWeb(batch, x, y, reach, rimColor) {
     const bend = angle + (hash2(x, y + i, 22) - 0.5) * 0.9;
     const ex = mx + Math.cos(bend) * len * 0.5;
     const ez = mz + Math.sin(bend) * len * 0.5;
-    stroke(batch, x, y, mx, mz, 0.046, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.034, 0.02, rimColor);
-    stroke(batch, x, y, mx, mz, 0.024, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.022, 0.027, PALETTE.crackCore);
-    // frost chips kicked up along the split
-    addBox(batch, mx, 0.035, mz, 0.07, 0.03, 0.07, PALETTE.frost);
-    addBox(batch, ex, 0.03, ez, 0.05, 0.025, 0.05, rimColor);
+    stroke(batch, x, y, mx, mz, 0.058, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.042, 0.02, rimColor);
+    stroke(batch, x, y, mx, mz, 0.03, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.026, 0.027, PALETTE.crackCore);
+    // frost chips kicked up along the split, rounded shards
+    addEllipsoid(batch, mx, 0.035, mz, 0.05, 0.028, 0.04, PALETTE.frost, 7, 5);
+    addEllipsoid(batch, ex, 0.03, ez, 0.038, 0.022, 0.03, rimColor, 7, 5);
     // hairline fork off the kink
     const fork = bend + (i % 2 ? 0.8 : -0.8);
     const fx = mx + Math.cos(fork) * len * 0.34;
@@ -50,9 +51,14 @@ function crackWeb(batch, x, y, reach, rimColor) {
     stroke(batch, mx, mz, fx, fz, 0.026, 0.02, rimColor);
     stroke(batch, mx, mz, fx, fz, 0.012, 0.027, PALETTE.crackCore);
   }
-  // impact crater: dark heart inside a frost ring
-  addBox(batch, x, 0.02, y, 0.2, 0.014, 0.2, rimColor);
-  addBox(batch, x, 0.028, y, 0.11, 0.014, 0.11, PALETTE.crackCore);
+  // impact crater: gradient frost pool, dark heart, raised rim beads
+  addGradientDisc(batch, x, 0.018, y, 0.24, 0.24, rimColor, PALETTE.corridor, 5, 16);
+  addEllipsoid(batch, x, 0.026, y, 0.075, 0.02, 0.075, PALETTE.crackCore, 9, 5);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + hash2(x, y, 71 + i);
+    addEllipsoid(batch, x + Math.cos(a) * 0.15, 0.032, y + Math.sin(a) * 0.15,
+      0.035, 0.024, 0.03, PALETTE.frost, 7, 5);
+  }
 }
 function collapsingTile(batch, x, y, time) {
   const tilt = 0.16 + Math.sin(time * 9 + x * 3) * 0.03;
@@ -95,8 +101,37 @@ export function buildCollectibles(batch, run, time) {
   for (const item of run.collectibles) {
     if (item.taken) continue;
     const bob = Math.sin(time * 3 + item.x * 2 + item.y) * 0.04;
-    const color = item.kind === 'shell' ? PALETTE.shell : PALETTE.star;
-    addBox(batch, item.x, 0.18 + bob, item.y, 0.2, 0.2, 0.2, color);
-    addBox(batch, item.x, 0.34 + bob, item.y, 0.1, 0.12, 0.1, color);
+    const spin = time * 1.6 + item.x + item.y;
+    // soft glow pool under every prize so it reads at a glance
+    addGradientDisc(batch, item.x, 0.02, item.y, 0.3, 0.3,
+      item.kind === 'shell' ? [0.99, 0.88, 0.62] : [1.0, 0.92, 0.55],
+      PALETTE.corridor, 5, 16);
+    if (item.kind === 'shell') {
+      // Stage 5 detail: a real spiral shell — shrinking ellipsoid
+      // whorls curling into a pearl heart, never a cube.
+      for (let i = 0; i < 5; i++) {
+        const a = spin + i * 1.15, r = 0.13 - i * 0.022;
+        addEllipsoid(batch,
+          item.x + Math.cos(a) * r * 0.55, 0.2 + bob + i * 0.028,
+          item.y + Math.sin(a) * r * 0.55,
+          r, r * 0.82, r, shadeColor(PALETTE.shell, 0.85 + i * 0.07), 10, 7);
+      }
+      addEllipsoid(batch, item.x, 0.36 + bob, item.y, 0.045, 0.045, 0.045,
+        [1.0, 0.97, 0.9], 10, 8);
+    } else {
+      // a five-point star: glowing core, capsule points, bright heart
+      addEllipsoid(batch, item.x, 0.24 + bob, item.y, 0.11, 0.11, 0.11,
+        PALETTE.star, 12, 9);
+      for (let i = 0; i < 5; i++) {
+        const a = spin + (i / 5) * Math.PI * 2;
+        addCapsule(batch,
+          [item.x + Math.cos(a) * 0.06, 0.24 + bob, item.y + Math.sin(a) * 0.06],
+          [item.x + Math.cos(a) * 0.21, 0.24 + bob + Math.sin(a * 2) * 0.02,
+            item.y + Math.sin(a) * 0.21],
+          0.05, 0.012, shadeColor(PALETTE.star, 1.05), 8);
+      }
+      addEllipsoid(batch, item.x, 0.24 + bob, item.y, 0.055, 0.055, 0.055,
+        [1.0, 0.96, 0.78], 10, 8);
+    }
   }
 }

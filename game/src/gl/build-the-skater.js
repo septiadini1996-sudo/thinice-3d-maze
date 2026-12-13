@@ -97,6 +97,24 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   const chest = at(0.19, 0, 0.545 + bob);
   addEllipsoid(batch, chest[0], chest[1], chest[2],
     alongX ? 0.09 : 0.15, 0.11, alongX ? 0.15 : 0.09, shadeColor(PALETTE.coatLight, 1.08));
+  // Stage 7 detail: shell pouch riding the back, leather flap and
+  // brass clasp; coat pocket flaps at both hips.
+  const pouch = at(-0.3, 0, 0.47 + bob);
+  addEllipsoid(batch, pouch[0], pouch[1], pouch[2],
+    alongX ? 0.11 : 0.17, 0.15, alongX ? 0.17 : 0.11, PALETTE.belt, 12, 9);
+  const flap = at(-0.34, 0, 0.55 + bob);
+  addEllipsoid(batch, flap[0], flap[1], flap[2],
+    alongX ? 0.08 : 0.15, 0.07, alongX ? 0.15 : 0.08,
+    shadeColor(PALETTE.belt, 1.35), 12, 8);
+  const clasp = at(-0.4, 0, 0.5 + bob);
+  addEllipsoid(batch, clasp[0], clasp[1], clasp[2], 0.035, 0.04, 0.035,
+    PALETTE.star, 10, 8);
+  for (const s of [-1, 1]) {
+    const pocket = at(0.16, s * 0.24, 0.36 + bob);
+    addEllipsoid(batch, pocket[0], pocket[1], pocket[2],
+      alongX ? 0.09 : 0.05, 0.07, alongX ? 0.05 : 0.09,
+      shadeColor(PALETTE.coatDark, 1.25), 10, 7);
+  }
   const medallion = at(0.27, 0, 0.575 + bob);
   addEllipsoid(batch, medallion[0], medallion[1], medallion[2],
     0.045, 0.055, 0.045, PALETTE.star, 12, 9);
@@ -177,6 +195,8 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
     [0.005, 0.865 + bob, shadeColor(PALETTE.hat, 1.45)],
   ], 1, 0.92);
   addEllipsoid(batch, x, 0.855 + bob, z, 0.052, 0.052, 0.052, PALETTE.scarf, 12, 9);
+  // red stripe banding the cap dome, matching the scarf
+  addRing(batch, x, 0.822 + bob, z, dir, side, 0.148, 0.02, PALETTE.scarf, 1, 0.92);
   // Stage 6: round glass lantern hanging from the reaching hand,
   // domed cap, capsule posts, warm gradient pool on the ice
   const lantern = at(0.52, 0.2, 0.33 + bob);
