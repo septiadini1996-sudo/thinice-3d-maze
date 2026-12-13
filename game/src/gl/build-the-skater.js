@@ -1,269 +1,173 @@
+// The keeper, caught mid-glide. She leans into her direction of
+// travel, one leg driving under her and the other trailing long
+// behind, scarf streaming, lantern arm reached out ahead of her
+// body. Nothing on her is a centred ring: head, hat, pompom,
+// buttons and lantern all sit off-axis, so from the tilted camera
+// she reads as a skating figure, never as a target. Crown stays
+// below the 0.95 wall height; feet and blades stay on the ice.
 import {
   addEllipsoid, addCapsule, addLathe, addRing, addGradientDisc,
 } from './rounded-primitives.js';
+import { addBox } from './box-batch.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
-// The keeper as a real layered figure, rounded everywhere: a lathed
-// bell coat with fur hem and collar, capsule arms bent at the elbow
-// and legs bent at the knee, a spherical head with hair, cheeks and
-// a domed cap, a torus scarf streaming behind, ellipsoid boots on
-// thin blades, and a round glass lantern held ahead. No cubes: every
-// silhouette curves, and smooth normals grade the light pixel by
-// pixel across each surface. Crown 0.89, below the 0.95 walls; feet
-// planted on the corridor floor, shadow pooled beneath.
+
 export const SKATER_HEIGHT = 0.94;
-// Round 7 stage 1: the figure is stamped 28% wider and 6% taller
-// than authored, so she reads as the hero of the frame at jury
-// contact-sheet size, not a green-red mass in a corridor; crown
-// 0.89 x 1.06 = 0.94 still stays below the 0.95 lowest wall, and
-// the widened coat (0.75 x 1.28 = 0.96) still fits one corridor.
-const SKATER_WIDE = 1.28;
-const SKATER_TALL = 1.06;
-// Geometry cache: the rounded figure is rebuilt only for a new
-// facing or bob step (32 per stride cycle), then stamped into the
-// frame batch at the skater's position. Full curves, frame-cheap.
-const skaterCache = new Map();
+
+const FACING = {
+  north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0],
+};
+
 export function buildSkater(batch, pos, facing, bobPhase) {
-  const bucket = ((Math.round(bobPhase / (Math.PI * 2) * 32) % 32) + 32) % 32;
-  const key = facing + ':' + bucket;
-  let template = skaterCache.get(key);
-  if (!template) {
-    template = { positions: [], colors: [], normals: [], count: 0 };
-    buildSkaterFigure(template, { x: 0, y: 0 }, facing, bucket / 32 * Math.PI * 2);
-    skaterCache.set(key, template);
-  }
-  const positions = template.positions.slice();
-  for (let i = 0; i < positions.length; i += 3) {
-    positions[i] = pos.x + positions[i] * SKATER_WIDE;
-    positions[i + 1] *= SKATER_TALL;
-    positions[i + 2] = pos.y + positions[i + 2] * SKATER_WIDE;
-  }
-  batch.positions = batch.positions.concat(positions);
-  batch.colors = batch.colors.concat(template.colors);
-  batch.normals = batch.normals.concat(template.normals);
-  batch.count += template.count;
-}
-function buildSkaterFigure(batch, pos, facing, bobPhase) {
-  const bob = Math.sin(bobPhase) * 0.016;
-  const swing = Math.sin(bobPhase) * 0.1;
-  const x = pos.x, z = pos.y;
-  const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[facing] || [1, 0];
-  const side = [dir[1], dir[0]];
-  const at = (along, across, y) => [
-    x + dir[0] * along + side[0] * across, y,
-    z + dir[1] * along + side[1] * across,
+  const dir = FACING[facing] || FACING.east;
+  const side = [-dir[1], dir[0]];
+  const sway = Math.sin(bobPhase) * 0.02;
+  const bob = Math.abs(Math.sin(bobPhase)) * 0.025;
+  // Local frame: along = toward facing, across = her left hand,
+  // up = height over the ice. Every part is placed in this frame.
+  // Stamped long in her direction of travel and a little wide
+  // across it, so the stride, scarf and lantern arm span the
+  // corridor tile and she holds her own against the walls.
+  const P = (along, across, up) => [
+    pos.x + dir[0] * along * 1.5 + side[0] * across * 1.32,
+    up + bob,
+    pos.y + dir[1] * along * 1.5 + side[1] * across * 1.32,
   ];
-  const alongX = Math.abs(dir[0]) > 0.5;
-  // Stage 7, pixel depth: the shadow is a gradient pool, darkest at
-  // the boots and fading into the ice, thrown away from the lantern.
-  const [shX, , shZ] = at(-0.14, -0.1, 0);
-  addGradientDisc(batch, shX, 0.012, shZ, 0.46, 0.42,
-    [0.07, 0.2, 0.32], PALETTE.corridor);
-  addGradientDisc(batch, x, 0.016, z, 0.3, 0.27,
-    [0.05, 0.16, 0.27], [0.22, 0.42, 0.54]);
-  // Stage 3: legs bent at the knee, striding; ellipsoid boots with
-  // toe forward on thin flattened blades, fur cuffs as soft rings.
-  for (const s of [-1, 1]) {
-    const stride = s * swing;
-    const hip = at(-stride * 0.4, s * 0.13, 0.32 + bob);
-    const knee = at(stride * 0.7 + 0.04, s * 0.18, 0.2 + bob * s);
-    const ankle = at(stride, s * 0.19, 0.1 + Math.max(0, bob * s));
-    addCapsule(batch, hip, knee, 0.085, 0.07, PALETTE.hat);
-    addCapsule(batch, knee, ankle, 0.065, 0.055, shadeColor(PALETTE.hat, 1.25));
-    const boot = at(stride + 0.05, s * 0.19, 0.075 + Math.max(0, bob * s));
-    addEllipsoid(batch, boot[0], boot[1], boot[2],
-      alongX ? 0.18 : 0.085, 0.06, alongX ? 0.085 : 0.18, PALETTE.boot);
-    const toe = at(stride + 0.19, s * 0.19, 0.06 + Math.max(0, bob * s));
-    addEllipsoid(batch, toe[0], toe[1], toe[2], 0.055, 0.04, 0.055, shadeColor(PALETTE.boot, 1.2));
-    const blade = at(stride + 0.04, s * 0.19, 0.022);
-    addEllipsoid(batch, blade[0], blade[1], blade[2],
-      alongX ? 0.22 : 0.016, 0.014, alongX ? 0.016 : 0.22, PALETTE.blade);
-    const cuff = at(stride, s * 0.19, 0.145 + Math.max(0, bob * s));
-    addEllipsoid(batch, cuff[0], cuff[1], cuff[2], 0.085, 0.045, 0.085, PALETTE.furTrim);
-    // Stage 5: snow spray kicked up behind each blade, three
-    // shrinking puffs trailing the stride so motion reads in stills.
-    for (let i = 0; i < 3; i++) {
-      const spray = at(stride - 0.16 - i * 0.11, s * (0.19 + i * 0.035),
-        0.045 + i * 0.035 + Math.max(0, bob * s));
-      const r = 0.055 - i * 0.013;
-      addEllipsoid(batch, spray[0], spray[1], spray[2], r, r * 0.7, r,
-        shadeColor(PALETTE.frost, 0.92 - i * 0.1), 8, 5);
+  const limb = (a, b, r0, r1, color) =>
+    addCapsule(batch, P(...a), P(...b), r0, r1, color, 8);
+  const ball = (at, rx, ry, rz, color, seg = 10, rings = 7) => {
+    const c = P(...at);
+    addEllipsoid(batch, c[0], c[1], c[2], rx, ry, rz, color, seg, rings);
+  };
+
+  // Stage 1: grounding. A soft shadow pool trailed behind her
+  // blades and the lantern's warm pool thrown ahead of her hand,
+  // both off-centre so the ice itself shows her direction.
+  const shadowAt = P(-0.08, 0.02, 0.012);
+  addGradientDisc(batch, shadowAt[0], 0.012, shadowAt[2], 0.42, 0.34,
+    [0.05, 0.22, 0.42], PALETTE.corridor, 5, 18);
+  const glowAt = P(0.42, 0.3, 0.016);
+  addGradientDisc(batch, glowAt[0], 0.016, glowAt[2], 0.3, 0.26,
+    [1.0, 0.8, 0.42], PALETTE.corridor, 5, 18);
+
+  // Stage 2: the stride. Front leg bent and driving, back leg
+  // stretched long behind with the toe down; silver blades lie
+  // flat on the ice pointing where she travels, snow spraying
+  // off the trailing edge.
+  const trouser = [0.08, 0.2, 0.34];
+  limb([0.02, 0.1, 0.34], [0.2, 0.13, 0.18], 0.075, 0.06, trouser);
+  limb([0.2, 0.13, 0.18], [0.16, 0.14, 0.05], 0.06, 0.045, trouser);
+  limb([-0.02, -0.1, 0.34], [-0.3, -0.16, 0.2], 0.075, 0.058, trouser);
+  limb([-0.3, -0.16, 0.2], [-0.52, -0.2, 0.06], 0.058, 0.042, trouser);
+  limb([0.1, 0.14, 0.055], [0.26, 0.14, 0.045], 0.05, 0.04, PALETTE.boot);
+  limb([-0.44, -0.2, 0.07], [-0.58, -0.21, 0.045], 0.048, 0.036, PALETTE.boot);
+  limb([0.04, 0.14, 0.018], [0.34, 0.14, 0.018], 0.014, 0.014, PALETTE.blade);
+  limb([-0.62, -0.21, 0.018], [-0.38, -0.2, 0.018], 0.014, 0.014, PALETTE.blade);
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    ball([-0.6 - t * 0.22, -0.2 + (t - 0.5) * 0.12, 0.05 + t * 0.13],
+      0.03 - t * 0.014, 0.026 - t * 0.01, 0.03 - t * 0.014,
+      [0.95, 0.98, 1.0], 7, 5);
+  }
+
+  // Stage 3: the coat bell, leaned forward over her hips, dark
+  // at the hem and lit at the shoulders. A cream fur opening
+  // runs down her front in a V with a column of gold buttons
+  // beside it, so the front of the coat can be told from the
+  // back in one glance; the belt buckle sits on that same line.
+  const hip = P(0.02, sway, 0);
+  addLathe(batch, hip[0], hip[2], dir, side, [
+    [0.001, 0.3 + bob, PALETTE.coatDark],
+    [0.34, 0.3 + bob, PALETTE.coatDark],
+    [0.31, 0.42 + bob, PALETTE.coat],
+    [0.24, 0.56 + bob, PALETTE.coat],
+    [0.2, 0.68 + bob, PALETTE.coatLight],
+    [0.1, 0.76 + bob, PALETTE.coatLight],
+    [0.001, 0.78 + bob, PALETTE.coatLight],
+  ], 1.48, 1.18, 16);
+  limb([0.2, 0.09, 0.34], [0.15, 0.03, 0.66], 0.032, 0.026, PALETTE.furTrim);
+  limb([0.2, -0.09, 0.34], [0.15, -0.03, 0.66], 0.032, 0.026, PALETTE.furTrim);
+  for (let i = 0; i < 3; i++) {
+    ball([0.205 - i * 0.022, 0, 0.42 + i * 0.11], 0.026, 0.026, 0.026,
+      [0.98, 0.78, 0.3], 8, 6);
+  }
+  const waist = P(0.02, sway, 0.5);
+  addRing(batch, waist[0], waist[1], waist[2], dir, side, 0.225, 0.028,
+    PALETTE.belt, 1.12, 0.88, 16, 6);
+  ball([0.24, 0, 0.5], 0.045, 0.04, 0.045, [0.98, 0.78, 0.3], 8, 6);
+  // Shell pouch swinging at her back hip, medallion at her chest.
+  ball([-0.16, -0.2, 0.44], 0.085, 0.1, 0.085, PALETTE.shell, 9, 7);
+  ball([0.17, 0.02, 0.7], 0.04, 0.045, 0.04, [1.0, 0.85, 0.3], 9, 7);
+
+  // Stage 4: arms that disagree. Her left arm reaches forward
+  // and out, holding the lantern clear of her body where its
+  // light leads her; her right arm sweeps back for balance.
+  // Cream cuffs, red mittens, and the lantern itself: dark
+  // frame, amber heart, handle over the top.
+  limb([0.06, 0.17, 0.68], [0.3, 0.3, 0.56], 0.062, 0.05, PALETTE.coat);
+  limb([0.3, 0.3, 0.56], [0.46, 0.34, 0.5], 0.05, 0.042, PALETTE.coatLight);
+  ball([0.42, 0.335, 0.515], 0.055, 0.055, 0.055, PALETTE.furTrim, 8, 6);
+  ball([0.5, 0.35, 0.49], 0.052, 0.052, 0.052, PALETTE.scarf, 9, 7);
+  limb([0.02, -0.17, 0.68], [-0.24, -0.3, 0.6], 0.062, 0.05, PALETTE.coat);
+  limb([-0.24, -0.3, 0.6], [-0.42, -0.34, 0.68], 0.05, 0.042, PALETTE.coatDark);
+  ball([-0.38, -0.335, 0.665], 0.055, 0.055, 0.055, PALETTE.furTrim, 8, 6);
+  ball([-0.47, -0.35, 0.7], 0.052, 0.052, 0.052, PALETTE.scarf, 9, 7);
+  const lamp = P(0.56, 0.36, 0.42);
+  addBox(batch, lamp[0], lamp[1] + 0.09, lamp[2], 0.11, 0.03, 0.11,
+    [0.16, 0.12, 0.08]);
+  addBox(batch, lamp[0], lamp[1] - 0.09, lamp[2], 0.12, 0.03, 0.12,
+    [0.16, 0.12, 0.08]);
+  ball([0.56, 0.36, 0.42], 0.062, 0.085, 0.062, PALETTE.lantern, 10, 8);
+  ball([0.56, 0.36, 0.42], 0.034, 0.05, 0.034, [1.0, 0.92, 0.62], 9, 7);
+  limb([0.5, 0.35, 0.5], [0.56, 0.36, 0.56], 0.016, 0.016, [0.16, 0.12, 0.08]);
+  for (const sx of [-0.05, 0.05]) {
+    for (const sz of [-0.05, 0.05]) {
+      addBox(batch, lamp[0] + sx, lamp[1], lamp[2] + sz, 0.018, 0.17, 0.018,
+        [0.16, 0.12, 0.08]);
     }
   }
-  // Stage 2: the coat is one lathed bell, colour grading from the
-  // dark hem up to the lit chest, wider across than front to back.
-  addLathe(batch, x, z, dir, side, [
-    [0.02, 0.22 + bob, PALETTE.coatDark],
-    [0.3, 0.235 + bob, PALETTE.coatDark],
-    [0.375, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
-    [0.36, 0.37 + bob, PALETTE.coat],
-    [0.352, 0.44 + bob, PALETTE.coat],
-    [0.33, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
-    [0.28, 0.585 + bob, PALETTE.coatLight],
-    [0.19, 0.63 + bob, PALETTE.coatLight],
-    [0.05, 0.645 + bob, PALETTE.coat],
-  ], 1, 0.8);
-  // fur hem, soft belt with round brass buckle, button spine
-  addRing(batch, x, 0.26 + bob, z, dir, side, 0.325, 0.055, PALETTE.furTrim, 1, 0.8);
-  addRing(batch, x, 0.425 + bob, z, dir, side, 0.33, 0.035, PALETTE.belt, 1, 0.8);
-  const buckle = at(0.245, 0, 0.425 + bob);
-  addEllipsoid(batch, buckle[0], buckle[1], buckle[2], 0.05, 0.045, 0.05, PALETTE.star);
-  for (let i = 0; i < 3; i++) {
-    const btn = at(0.235 - i * 0.012, 0, 0.49 + i * 0.065 + bob);
-    addEllipsoid(batch, btn[0], btn[1], btn[2], 0.026, 0.026, 0.026, PALETTE.star, 10, 8);
+
+  // Stage 5: head and hat, pushed forward of her shoulders.
+  // Skin face with cheek and eye on the camera side, hair
+  // swept back into a bun, navy dome tilted, cream brim, and
+  // the red pompom knocked off-centre toward her back.
+  ball([0.1, 0.01, 0.82], 0.135, 0.14, 0.13, PALETTE.skin, 12, 9);
+  ball([-0.01, -0.01, 0.8], 0.105, 0.1, 0.105, PALETTE.hair, 12, 9);
+  ball([-0.13, -0.03, 0.84], 0.058, 0.058, 0.058, PALETTE.hair, 9, 7);
+  ball([0.17, 0.07, 0.79], 0.045, 0.04, 0.045, PALETTE.cheek, 8, 6);
+  ball([0.185, 0.075, 0.845], 0.018, 0.022, 0.018, [0.08, 0.06, 0.05], 7, 5);
+  ball([0.215, 0.01, 0.805], 0.028, 0.026, 0.028, PALETTE.skin, 8, 6);
+  const crown = P(0.05, 0, 0);
+  addLathe(batch, crown[0], crown[2], dir, side, [
+    [0.15, 0.84 + bob, PALETTE.hat],
+    [0.14, 0.878 + bob, shadeColor(PALETTE.hat, 1.25)],
+    [0.095, 0.905 + bob, shadeColor(PALETTE.hat, 1.45)],
+    [0.001, 0.915 + bob, shadeColor(PALETTE.hat, 1.6)],
+  ], 1.05, 0.95, 14);
+  const brim = P(0.06, 0, 0.845);
+  addRing(batch, brim[0], brim[1], brim[2], dir, side, 0.142, 0.034,
+    PALETTE.furTrim, 1.05, 0.95, 14, 6);
+  ball([-0.03, -0.05, 0.9], 0.046, 0.046, 0.046, PALETTE.scarf, 9, 7);
+
+  // Stage 6: the scarf. A thin wrap at her throat, then the
+  // tail streaming long behind her in the wind of her own
+  // speed, striped cream near the end and fringed, waving
+  // with her stride so the still frame still moves.
+  const throat = P(0.08, 0, 0.735);
+  addRing(batch, throat[0], throat[1], throat[2], dir, side, 0.105, 0.04,
+    PALETTE.scarf, 1.05, 0.9, 14, 6);
+  const wave = Math.sin(bobPhase * 1.4) * 0.05;
+  limb([-0.02, -0.05, 0.72], [-0.34, -0.12, 0.78 + wave], 0.068, 0.058,
+    PALETTE.scarf);
+  limb([-0.34, -0.12, 0.78 + wave], [-0.62, -0.1, 0.72 - wave], 0.058, 0.048,
+    PALETTE.scarfDark);
+  limb([-0.04, -0.1, 0.68], [-0.36, -0.2, 0.7 + wave], 0.05, 0.042,
+    PALETTE.scarfDark);
+  limb([-0.36, -0.2, 0.7 + wave], [-0.6, -0.24, 0.64 - wave], 0.042, 0.034,
+    PALETTE.scarf);
+  limb([-0.55, -0.105, 0.735 - wave * 0.6], [-0.66, -0.1, 0.715 - wave],
+    0.043, 0.04, PALETTE.furTrim);
+  for (let i = -1; i <= 1; i++) {
+    limb([-0.66, -0.1 + i * 0.035, 0.715 - wave],
+      [-0.76, -0.1 + i * 0.05, 0.68 - wave], 0.013, 0.009, PALETTE.scarf);
   }
-  const chest = at(0.19, 0, 0.545 + bob);
-  addEllipsoid(batch, chest[0], chest[1], chest[2],
-    alongX ? 0.09 : 0.15, 0.11, alongX ? 0.15 : 0.09, shadeColor(PALETTE.coatLight, 1.08));
-  // Stage 7 detail: shell pouch riding the back, leather flap and
-  // brass clasp; coat pocket flaps at both hips.
-  const pouch = at(-0.3, 0, 0.47 + bob);
-  addEllipsoid(batch, pouch[0], pouch[1], pouch[2],
-    alongX ? 0.11 : 0.17, 0.15, alongX ? 0.17 : 0.11, PALETTE.belt, 12, 9);
-  const flap = at(-0.34, 0, 0.55 + bob);
-  addEllipsoid(batch, flap[0], flap[1], flap[2],
-    alongX ? 0.08 : 0.15, 0.07, alongX ? 0.15 : 0.08,
-    shadeColor(PALETTE.belt, 1.35), 12, 8);
-  const clasp = at(-0.4, 0, 0.5 + bob);
-  addEllipsoid(batch, clasp[0], clasp[1], clasp[2], 0.035, 0.04, 0.035,
-    PALETTE.star, 10, 8);
-  for (const s of [-1, 1]) {
-    const pocket = at(0.16, s * 0.24, 0.36 + bob);
-    addEllipsoid(batch, pocket[0], pocket[1], pocket[2],
-      alongX ? 0.09 : 0.05, 0.07, alongX ? 0.05 : 0.09,
-      shadeColor(PALETTE.coatDark, 1.25), 10, 7);
-  }
-  const medallion = at(0.27, 0, 0.575 + bob);
-  addEllipsoid(batch, medallion[0], medallion[1], medallion[2],
-    0.045, 0.055, 0.045, PALETTE.star, 12, 9);
-  // rounded shoulders; one arm reaches to the lantern, the other
-  // swings against the stride, both bent at the elbow
-  for (const s of [-1, 1]) {
-    const shoulder = at(0, s * 0.29, 0.575 + bob);
-    addEllipsoid(batch, shoulder[0], shoulder[1], shoulder[2],
-      0.125, 0.11, 0.125, PALETTE.coatLight);
-  }
-  const lanternShoulder = at(0.02, 0.26, 0.565 + bob);
-  const lanternElbow = at(0.24, 0.33, 0.48 + bob);
-  const lanternHand = at(0.47, 0.2, 0.47 + bob);
-  addCapsule(batch, lanternShoulder, lanternElbow, 0.085, 0.07, PALETTE.coat);
-  addCapsule(batch, lanternElbow, lanternHand, 0.065, 0.055, PALETTE.coatDark);
-  addEllipsoid(batch, lanternHand[0], lanternHand[1], lanternHand[2],
-    0.065, 0.06, 0.065, PALETTE.scarf);
-  const swingShoulder = at(-0.02, -0.26, 0.565 + bob);
-  const swingElbow = at(-0.16 - swing, -0.44, 0.47 + bob);
-  const swingHand = at(-0.1 - swing * 1.8, -0.54, 0.36 + bob);
-  addCapsule(batch, swingShoulder, swingElbow, 0.085, 0.07, PALETTE.coat);
-  addCapsule(batch, swingElbow, swingHand, 0.065, 0.055, PALETTE.coatDark);
-  addEllipsoid(batch, swingHand[0], swingHand[1], swingHand[2],
-    0.07, 0.075, 0.07, PALETTE.scarf);
-  const cuffAt = at(-0.1 - swing * 1.4, -0.39, 0.39 + bob);
-  addEllipsoid(batch, cuffAt[0], cuffAt[1], cuffAt[2], 0.07, 0.045, 0.07, PALETTE.furTrim);
-  // Stage 5: fur collar and red scarf as soft torus bands, the tail
-  // a chain of capsules streaming and fluttering behind
-  // Stage 5, polish round 6: a cream fur shoulder cape separates
-  // head from coat from above, so the figure reads as a person
-  // in a collar — not one emerald bell with a red ring.
-  // Round 7 stage 2: cape and scarf rings struck wider and
-  // thicker — cream collar, then red scarf — so head, shoulders
-  // and coat separate into three readable bands from above.
-  // Round 8 stage 2: rings thinned and shrunk so cape, scarf
-  // and cap stop reading as concentric target bands from above.
-  addRing(batch, x, 0.575 + bob, z, dir, side, 0.26, 0.04, PALETTE.furTrim, 1, 0.82);
-  addRing(batch, x, 0.63 + bob, z, dir, side, 0.165, 0.048, PALETTE.scarf, 1, 0.85);
-  const flutter = Math.sin(bobPhase * 1.7) * 0.06;
-  // The tail is shorter, narrower and droops lower, with a cream
-  // stripe segment — the old long orange bar read as a carrot
-  // spearing out of the coat in the top-down cover frame.
-  const tailA = at(-0.16, flutter * 0.4, 0.63 + bob);
-  const tailB = at(-0.44, flutter + 0.06, 0.56 + bob);
-  const tailC = at(-0.74, flutter * 1.7 + 0.14, 0.44 + bob);
-  addCapsule(batch, tailA, tailB, 0.052, 0.044, PALETTE.scarf);
-  addCapsule(batch, tailB, tailC, 0.044, 0.03, PALETTE.scarfDark);
-  const stripeA = at(-0.56, flutter * 1.3 + 0.1, 0.515 + bob);
-  const stripeB = at(-0.62, flutter * 1.45 + 0.12, 0.49 + bob);
-  addCapsule(batch, stripeA, stripeB, 0.046, 0.04, PALETTE.furTrim);
-  for (const off of [-0.05, 0, 0.05]) {
-    const fringeEnd = at(-0.84, flutter * 1.7 + 0.14 + off, 0.38 + bob);
-    addCapsule(batch, tailC, fringeEnd, 0.014, 0.009, PALETTE.furTrim, 7);
-  }
-  // Stage 4: spherical head, hair cap behind, face on the front,
-  // domed cap with fur brim and a round red pompom
-  const head = at(0.01, 0, 0.69 + bob);
-  addEllipsoid(batch, head[0], head[1], head[2], 0.145, 0.15, 0.14, PALETTE.skin, 14, 10);
-  const hair = at(-0.045, 0, 0.72 + bob);
-  addEllipsoid(batch, hair[0], hair[1], hair[2], 0.14, 0.14, 0.138, PALETTE.hair, 14, 10);
-  const fringe = at(0.1, 0, 0.775 + bob);
-  addEllipsoid(batch, fringe[0], fringe[1], fringe[2],
-    alongX ? 0.06 : 0.12, 0.045, alongX ? 0.12 : 0.06, PALETTE.hair);
-  for (const s of [-1, 1]) {
-    const ear = at(0, s * 0.14, 0.685 + bob);
-    addEllipsoid(batch, ear[0], ear[1], ear[2], 0.035, 0.045, 0.035, PALETTE.skin, 10, 8);
-    const eye = at(0.135, s * 0.055, 0.71 + bob);
-    addEllipsoid(batch, eye[0], eye[1], eye[2], 0.02, 0.026, 0.02,
-      [0.08, 0.05, 0.04], 10, 8);
-    const browA = at(0.13, s * 0.03, 0.75 + bob);
-    const browB = at(0.125, s * 0.085, 0.745 + bob);
-    addCapsule(batch, browA, browB, 0.011, 0.009, PALETTE.hair, 7);
-    const cheek = at(0.125, s * 0.095, 0.655 + bob);
-    addEllipsoid(batch, cheek[0], cheek[1], cheek[2], 0.03, 0.028, 0.04, PALETTE.cheek, 10, 8);
-  }
-  const nose = at(0.15, 0, 0.675 + bob);
-  addEllipsoid(batch, nose[0], nose[1], nose[2], 0.028, 0.032, 0.028,
-    shadeColor(PALETTE.skin, 0.94), 10, 8);
-  // Stage 5: breath cloud drifting from the mouth, two pale puffs
-  // swelling and fading ahead of the face in the cold air.
-  for (let i = 0; i < 2; i++) {
-    const puff = at(0.24 + i * 0.13, (i - 0.5) * 0.05, 0.64 + i * 0.045 + bob);
-    const r = 0.04 + i * 0.028;
-    addEllipsoid(batch, puff[0], puff[1], puff[2], r, r * 0.75, r,
-      shadeColor(PALETTE.frost, 0.96 - i * 0.14), 9, 6);
-  }
-  const mouth = at(0.14, 0, 0.625 + bob);
-  addEllipsoid(batch, mouth[0], mouth[1], mouth[2],
-    alongX ? 0.018 : 0.04, 0.014, alongX ? 0.04 : 0.018, [0.55, 0.25, 0.2], 10, 8);
-  for (const s of [-1, 1]) {
-    const lock = at(-0.02, s * 0.135, 0.66 + bob);
-    addEllipsoid(batch, lock[0], lock[1], lock[2], 0.05, 0.09, 0.05, PALETTE.hair, 10, 8);
-  }
-  addRing(batch, x, 0.785 + bob, z, dir, side, 0.145, 0.042, PALETTE.furTrim, 1, 0.92);
-  addLathe(batch, x, z, dir, side, [
-    [0.155, 0.79 + bob, PALETTE.hat],
-    [0.15, 0.82 + bob, shadeColor(PALETTE.hat, 1.18)],
-    [0.11, 0.845 + bob, shadeColor(PALETTE.hat, 1.3)],
-    [0.05, 0.86 + bob, shadeColor(PALETTE.hat, 1.4)],
-    [0.005, 0.865 + bob, shadeColor(PALETTE.hat, 1.45)],
-  ], 1, 0.92);
-  // Round 7 stage 2: pompom grown so the cap crown reads at a
-  // glance; its top (0.885 x 1.06 = 0.94) stays below the walls.
-  const pom = at(-0.05, 0.03, 0.855 + bob);
-  addEllipsoid(batch, pom[0], pom[1], pom[2], 0.052, 0.048, 0.052, PALETTE.scarf, 12, 9);
-  // Stage 6: round glass lantern hanging from the reaching hand,
-  // domed cap, capsule posts, warm gradient pool on the ice
-  const lantern = at(0.52, 0.2, 0.33 + bob);
-  // Round 7 stage 2: lantern pool widened and warmed — the amber
-  // halo is what finds the keeper first in a small frame.
-  addGradientDisc(batch, lantern[0], 0.02, lantern[2], 0.52, 0.52,
-    [1.0, 0.84, 0.46], PALETTE.corridor);
-  const handleTop = at(0.47, 0.2, 0.47 + bob);
-  const handleBase = at(0.52, 0.2, 0.44 + bob);
-  addCapsule(batch, handleTop, handleBase, 0.016, 0.016, PALETTE.belt, 8);
-  addLathe(batch, lantern[0], lantern[2], dir, side, [
-    [0.145, 0.405 + bob, PALETTE.gateWood],
-    [0.11, 0.435 + bob, shadeColor(PALETTE.gateWood, 1.2)],
-    [0.05, 0.455 + bob, shadeColor(PALETTE.gateWood, 1.35)],
-    [0.005, 0.46 + bob, PALETTE.belt],
-  ], 1, 1);
-  addEllipsoid(batch, lantern[0], lantern[1], lantern[2],
-    0.13, 0.14, 0.13, PALETTE.lantern, 14, 10);
-  const flame = at(0.52, 0.2, 0.32 + bob);
-  addEllipsoid(batch, flame[0], flame[1], flame[2], 0.05, 0.075, 0.05,
-    [1.0, 0.9, 0.58], 12, 9);
-  for (const [ox, oz] of [[0.1, 0.1], [0.1, -0.1], [-0.1, 0.1], [-0.1, -0.1]]) {
-    addCapsule(batch,
-      [lantern[0] + ox, 0.22 + bob, lantern[2] + oz],
-      [lantern[0] + ox * 0.9, 0.41 + bob, lantern[2] + oz * 0.9],
-      0.016, 0.014, PALETTE.gateWood, 8);
-  }
-  addRing(batch, lantern[0], 0.215 + bob, lantern[2], dir, side,
-    0.105, 0.026, PALETTE.gateWood, 1, 1);
 }

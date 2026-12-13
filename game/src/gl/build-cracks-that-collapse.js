@@ -1,12 +1,31 @@
 import { addBox, addQuad } from './box-batch.js';
 import { addEllipsoid, addCapsule, addGradientDisc } from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
+// Stage 5: one connected fissure, not a web per tile. The split
+// runs through the centres of the tiles she actually skated, in
+// the order she skated them, jagged at every joint. Fresh ice
+// near her blades is a thin white hairline; older ice behind her
+// widens, glows amber, then gives way to tilting shards and open
+// water. The eye follows one torn line chasing her, which is
+// the whole mechanic in a single still frame.
 export function buildCracks(batch, run, time) {
+  const pts = [];
+  for (const p of run.trail.trail) {
+    const last = pts[pts.length - 1];
+    if (!last || last.x !== p.x || last.y !== p.y) pts.push(p);
+  }
+  const stageOf = (p) => run.trail.stages.get(p.x + ',' + p.y) ?? -1;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const stage = Math.max(stageOf(a), stageOf(b));
+    if (stage < 0 || stage >= 3) continue;
+    const behind = pts.length - 1 - i;
+    fissureSegment(batch, a, b, stage, behind, time);
+    if (i % 2 === 0 && stage <= 1) fissureBranch(batch, a, b, stage);
+  }
   for (const [key, stage] of run.trail.stages) {
-    if (stage < 0) continue;
+    if (stage < 2) continue;
     const [x, y] = key.split(',').map(Number);
-    if (stage === 0) crackWeb(batch, x, y, 0.38, PALETTE.crackRim);
-    if (stage === 1) crackWeb(batch, x, y, 0.58 + Math.sin(time * 6 + x) * 0.06, PALETTE.crackGlow);
     if (stage === 2) collapsingTile(batch, x, y, time);
     if (stage >= 3) openWaterShards(batch, x, y);
   }
@@ -22,49 +41,60 @@ function stroke(batch, x1, z1, x2, z2, width, lift, color) {
     [x2 + px, lift, z2 + pz], [x1 + px, lift, z1 + pz],
   ], color);
 }
-function crackWeb(batch, x, y, reach, rimColor) {
-  const angle = hash2(x, y, 99) * Math.PI;
-  const ux = Math.cos(angle), uz = Math.sin(angle);
-  const px = -uz, pz = ux;
-  const pts = [];
-  for (let i = 0; i <= 4; i++) {
-    const t = (i / 4 - 0.5) * 2 * reach;
-    const wobble = (hash2(x + i, y, 21) - 0.5) * 0.22 * (i > 0 && i < 4 ? 1 : 0.3);
-    pts.push([x + ux * t + px * wobble, y + uz * t + pz * wobble]);
+// One jagged segment of the fissure between two skated tiles.
+// The joint is knocked off the straight line by a hashed offset
+// so the split tears instead of ruling; rim first, dark core
+// over it, and the width grows with the age of the ice.
+function fissureSegment(batch, a, b, stage, behind, time) {
+  const dx = b.x - a.x, dz = b.y - a.y;
+  const len = Math.hypot(dx, dz) || 1;
+  const px = -dz / len, pz = dx / len;
+  const jag = (hash2(a.x + b.x, a.y + b.y, 77) - 0.5) * 0.34;
+  const mx = (a.x + b.x) / 2 + px * jag;
+  const mz = (a.y + b.y) / 2 + pz * jag;
+  const pulse = stage === 1 ? 1 + Math.sin(time * 6 + a.x * 2 + a.y) * 0.12 : 1;
+  const age = Math.min(1, behind / 11);
+  const rimW = (0.052 + age * 0.062) * pulse;
+  const coreW = (0.03 + age * 0.042) * pulse;
+  const rim = stage >= 1 || behind >= 3 ? PALETTE.crackGlow : PALETTE.crackRim;
+  stroke(batch, a.x, a.y, mx, mz, rimW, 0.02, rim);
+  stroke(batch, mx, mz, b.x, b.y, rimW, 0.02, rim);
+  stroke(batch, a.x, a.y, mx, mz, coreW, 0.028, PALETTE.crackCore);
+  stroke(batch, mx, mz, b.x, b.y, coreW, 0.028, PALETTE.crackCore);
+  // Stage 6: ice chips kicked up along the tear, small white
+  // shards offset to alternating sides of the split.
+  for (let i = 0; i < 3; i++) {
+    const t = 0.22 + i * 0.28;
+    const sideSign = (i + a.x + a.y) % 2 ? 1 : -1;
+    const cx = a.x + dx * t + px * sideSign * (0.1 + hash2(a.x, a.y + i, 55) * 0.08);
+    const cz = a.y + dz * t + pz * sideSign * (0.1 + hash2(a.x + i, a.y, 56) * 0.08);
+    const s = 0.035 + hash2(a.x + i, a.y + i, 57) * 0.03;
+    addQuad(batch, [
+      [cx - s, 0.03, cz], [cx, 0.045, cz - s],
+      [cx + s, 0.03, cz], [cx, 0.03, cz + s],
+    ], PALETTE.foam);
   }
-  for (let i = 0; i < 4; i++) {
-    const taper = 1 - Math.abs(i - 1.5) * 0.22;
-    // not as hairlines the eye has to hunt for.
-    // Round 7 stage 4: main split struck wider again, rim and
-    // near-black core both, so the trail behind her reads as a
-    // torn black line on bright ice in one still frame.
-    stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.068 * taper, 0.02, rimColor);
-    stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.04 * taper, 0.027, PALETTE.crackCore);
-  }
-  // branches fork off the inner points, alternating sides
-  for (let i = 1; i <= 3; i++) {
-    const sideSign = i % 2 ? 1 : -1;
-    const blen = reach * (0.36 + hash2(x, y + i, 22) * 0.26);
-    const ba = angle + sideSign * (0.38 + hash2(x + i, y, 23) * 0.34);
-    const mx = pts[i][0] + Math.cos(ba) * blen * 0.55;
-    const mz = pts[i][1] + Math.sin(ba) * blen * 0.55;
-    const bend = ba + sideSign * 0.45;
-    const ex = mx + Math.cos(bend) * blen * 0.5;
-    const ez = mz + Math.sin(bend) * blen * 0.5;
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.036, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.024, 0.02, rimColor);
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.019, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.012, 0.027, PALETTE.crackCore);
-  }
-  // impact crater at the split centre: gradient frost pool, dark
-  // heart, and a fainter echo ring where the shockwave stopped.
-  // Polish round 6 shrinks the pool — it was another pale egg.
-  addGradientDisc(batch, x, 0.018, y, 0.07, 0.07, rimColor, PALETTE.corridor, 5, 16);
-  addEllipsoid(batch, x, 0.026, y, 0.04, 0.02, 0.04, PALETTE.crackCore, 9, 5);
-  addGradientDisc(batch, x, 0.014, y, 0.15, 0.15,
-    shadeColor(rimColor, 0.65), PALETTE.corridor, 4, 18);
+}
+// Stage 7: a single short branch forking off the fissure at an
+// acute angle, thinner than the main tear and ending in a
+// hairline. One per two tiles keeps the line clean; a thicket
+// of branches is what used to read as birds on the ice.
+function fissureBranch(batch, a, b, stage) {
+  const dx = b.x - a.x, dz = b.y - a.y;
+  const len = Math.hypot(dx, dz) || 1;
+  const ux = dx / len, uz = dz / len;
+  const sideSign = hash2(a.x, a.y, 91) > 0.5 ? 1 : -1;
+  const px = -uz * sideSign, pz = ux * sideSign;
+  const blen = 0.24 + hash2(a.x, a.y, 92) * 0.16;
+  const mx = a.x + ux * blen * 0.5 + px * blen * 0.42;
+  const mz = a.y + uz * blen * 0.5 + pz * blen * 0.42;
+  const ex = a.x + ux * blen * 0.72 + px * blen * 0.95;
+  const ez = a.y + uz * blen * 0.72 + pz * blen * 0.95;
+  const rim = stage >= 1 ? PALETTE.crackGlow : PALETTE.crackRim;
+  stroke(batch, a.x, a.y, mx, mz, 0.034, 0.02, rim);
+  stroke(batch, mx, mz, ex, ez, 0.02, 0.02, rim);
+  stroke(batch, a.x, a.y, mx, mz, 0.019, 0.028, PALETTE.crackCore);
+  stroke(batch, mx, mz, ex, ez, 0.01, 0.028, PALETTE.crackCore);
 }
 function collapsingTile(batch, x, y, time) {
   const tilt = 0.16 + Math.sin(time * 9 + x * 3) * 0.03;
@@ -80,7 +110,10 @@ function collapsingTile(batch, x, y, time) {
   shard(-0.2, -0.18, 0.3, 0, tilt);
   shard(0.26, 0.1, 0.24, tilt * 0.7, tilt * 1.2);
   shard(-0.05, 0.32, 0.2, tilt * 0.4, tilt * 0.6);
-  crackWeb(batch, x, y, 0.55, PALETTE.crackGlow);
+  stroke(batch, x - 0.42, y + 0.18, x + 0.05, y - 0.06, 0.07, 0.035, PALETTE.crackGlow);
+  stroke(batch, x + 0.05, y - 0.06, x + 0.44, y - 0.3, 0.06, 0.035, PALETTE.crackGlow);
+  stroke(batch, x - 0.42, y + 0.18, x + 0.05, y - 0.06, 0.042, 0.042, PALETTE.crackCore);
+  stroke(batch, x + 0.05, y - 0.06, x + 0.44, y - 0.3, 0.036, 0.042, PALETTE.crackCore);
   foamRing(batch, x, y, -0.06);
 }
 function openWaterShards(batch, x, y) {
