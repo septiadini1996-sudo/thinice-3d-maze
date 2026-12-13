@@ -1,95 +1,207 @@
-import { addBox, addPyramid } from './box-batch.js';
+import {
+  addEllipsoid, addCapsule, addLathe, addRing, addGradientDisc,
+} from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
-// The keeper as a layered figure, not a box: fur-trimmed trapezoid
-// coat with belt and brass buttons, angled swinging arms with red
-// mittens, a segmented scarf ring with streaming tail, hair fringe
-// and cheeks under a fur-brimmed cap with red pompom, brown boots on
-// silver blades, and a framed lantern held ahead. Crown 0.88, still
-// below the 0.95 walls; feet planted on the corridor floor.
-export const SKATER_HEIGHT = 0.88;
+// The keeper as a real layered figure, rounded everywhere: a lathed
+// bell coat with fur hem and collar, capsule arms bent at the elbow
+// and legs bent at the knee, a spherical head with hair, cheeks and
+// a domed cap, a torus scarf streaming behind, ellipsoid boots on
+// thin blades, and a round glass lantern held ahead. No cubes: every
+// silhouette curves, and smooth normals grade the light pixel by
+// pixel across each surface. Crown 0.89, below the 0.95 walls; feet
+// planted on the corridor floor, shadow pooled beneath.
+export const SKATER_HEIGHT = 0.89;
+// Geometry cache: the rounded figure is rebuilt only for a new
+// facing or bob step (32 per stride cycle), then stamped into the
+// frame batch at the skater's position. Full curves, frame-cheap.
+const skaterCache = new Map();
 export function buildSkater(batch, pos, facing, bobPhase) {
-  const bob = Math.sin(bobPhase) * 0.018;
-  const swing = Math.sin(bobPhase) * 0.09;
+  const bucket = ((Math.round(bobPhase / (Math.PI * 2) * 32) % 32) + 32) % 32;
+  const key = facing + ':' + bucket;
+  let template = skaterCache.get(key);
+  if (!template) {
+    template = { positions: [], colors: [], normals: [], count: 0 };
+    buildSkaterFigure(template, { x: 0, y: 0 }, facing, bucket / 32 * Math.PI * 2);
+    skaterCache.set(key, template);
+  }
+  const positions = template.positions.slice();
+  for (let i = 0; i < positions.length; i += 3) {
+    positions[i] += pos.x;
+    positions[i + 2] += pos.y;
+  }
+  batch.positions = batch.positions.concat(positions);
+  batch.colors = batch.colors.concat(template.colors);
+  batch.normals = batch.normals.concat(template.normals);
+  batch.count += template.count;
+}
+function buildSkaterFigure(batch, pos, facing, bobPhase) {
+  const bob = Math.sin(bobPhase) * 0.016;
+  const swing = Math.sin(bobPhase) * 0.1;
   const x = pos.x, z = pos.y;
   const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[facing] || [1, 0];
   const side = [dir[1], dir[0]];
-  const at = (along, across) => [x + dir[0] * along + side[0] * across,
-    z + dir[1] * along + side[1] * across];
-  // soft shadow pool on the ice
-  addBox(batch, x, 0.012, z, 0.72, 0.02, 0.72, [0.32, 0.52, 0.60]);
-  addBox(batch, x, 0.016, z, 0.52, 0.02, 0.52, [0.26, 0.44, 0.52]);
-  // Stage 6: boots on silver blades, striding apart
+  const at = (along, across, y) => [
+    x + dir[0] * along + side[0] * across, y,
+    z + dir[1] * along + side[1] * across,
+  ];
+  const alongX = Math.abs(dir[0]) > 0.5;
+  // Stage 7, pixel depth: the shadow is a gradient pool, darkest at
+  // the boots and fading into the ice, thrown away from the lantern.
+  const [shX, , shZ] = at(-0.14, -0.1, 0);
+  addGradientDisc(batch, shX, 0.012, shZ, 0.46, 0.42,
+    [0.07, 0.2, 0.32], PALETTE.corridor);
+  addGradientDisc(batch, x, 0.016, z, 0.3, 0.27,
+    [0.05, 0.16, 0.27], [0.22, 0.42, 0.54]);
+  // Stage 3: legs bent at the knee, striding; ellipsoid boots with
+  // toe forward on thin flattened blades, fur cuffs as soft rings.
   for (const s of [-1, 1]) {
-    const [bx, bz] = at(s * swing, s * 0.15);
-    addBox(batch, bx, 0.025, bz, 0.07, 0.03, 0.46, PALETTE.blade);
-    addBox(batch, bx, 0.09 + bob * s, bz, 0.13, 0.11, 0.36, PALETTE.boot);
-    addBox(batch, bx, 0.16 + bob * s, bz, 0.15, 0.05, 0.3, PALETTE.furTrim);
-    const [lx, lz] = at(s * swing * 0.6, s * 0.15);
-    addBox(batch, lx, 0.22, lz, 0.14, 0.14, 0.16, PALETTE.hat);
+    const stride = s * swing;
+    const hip = at(-stride * 0.4, s * 0.13, 0.32 + bob);
+    const knee = at(stride * 0.7 + 0.04, s * 0.18, 0.2 + bob * s);
+    const ankle = at(stride, s * 0.19, 0.1 + Math.max(0, bob * s));
+    addCapsule(batch, hip, knee, 0.085, 0.07, PALETTE.hat);
+    addCapsule(batch, knee, ankle, 0.065, 0.055, shadeColor(PALETTE.hat, 1.25));
+    const boot = at(stride + 0.05, s * 0.19, 0.075 + Math.max(0, bob * s));
+    addEllipsoid(batch, boot[0], boot[1], boot[2],
+      alongX ? 0.18 : 0.085, 0.06, alongX ? 0.085 : 0.18, PALETTE.boot);
+    const toe = at(stride + 0.19, s * 0.19, 0.06 + Math.max(0, bob * s));
+    addEllipsoid(batch, toe[0], toe[1], toe[2], 0.055, 0.04, 0.055, shadeColor(PALETTE.boot, 1.2));
+    const blade = at(stride + 0.04, s * 0.19, 0.022);
+    addEllipsoid(batch, blade[0], blade[1], blade[2],
+      alongX ? 0.22 : 0.016, 0.014, alongX ? 0.016 : 0.22, PALETTE.blade);
+    const cuff = at(stride, s * 0.19, 0.145 + Math.max(0, bob * s));
+    addEllipsoid(batch, cuff[0], cuff[1], cuff[2], 0.085, 0.045, 0.085, PALETTE.furTrim);
   }
-  // trapezoid coat: three shrinking tiers over a fur hem
-  addBox(batch, x, 0.26 + bob, z, 0.8, 0.1, 0.7, PALETTE.furTrim);
-  addBox(batch, x, 0.34 + bob, z, 0.76, 0.14, 0.66, PALETTE.coatDark);
-  addBox(batch, x, 0.45 + bob, z, 0.68, 0.14, 0.58, PALETTE.coat);
-  addBox(batch, x, 0.55 + bob, z, 0.58, 0.12, 0.5, PALETTE.coatLight);
-  // belt with brass buckle, chest panel and button spine
-  addBox(batch, x, 0.4 + bob, z, 0.72, 0.07, 0.62, PALETTE.belt);
-  const [buckleX, buckleZ] = at(0.33, 0);
-  addBox(batch, buckleX, 0.4 + bob, buckleZ, 0.1, 0.09, 0.1, PALETTE.star);
-  const [chestX, chestZ] = at(0.27, 0);
-  addBox(batch, chestX, 0.52 + bob, chestZ, 0.16, 0.2, 0.16, PALETTE.coatLight);
+  // Stage 2: the coat is one lathed bell, colour grading from the
+  // dark hem up to the lit chest, wider across than front to back.
+  addLathe(batch, x, z, dir, side, [
+    [0.02, 0.22 + bob, PALETTE.coatDark],
+    [0.27, 0.235 + bob, PALETTE.coatDark],
+    [0.32, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
+    [0.305, 0.37 + bob, PALETTE.coat],
+    [0.3, 0.44 + bob, PALETTE.coat],
+    [0.285, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
+    [0.25, 0.585 + bob, PALETTE.coatLight],
+    [0.17, 0.63 + bob, PALETTE.coatLight],
+    [0.05, 0.645 + bob, PALETTE.coat],
+  ], 1, 0.8);
+  // fur hem, soft belt with round brass buckle, button spine
+  addRing(batch, x, 0.26 + bob, z, dir, side, 0.29, 0.05, PALETTE.furTrim, 1, 0.8);
+  addRing(batch, x, 0.425 + bob, z, dir, side, 0.295, 0.032, PALETTE.belt, 1, 0.8);
+  const buckle = at(0.245, 0, 0.425 + bob);
+  addEllipsoid(batch, buckle[0], buckle[1], buckle[2], 0.05, 0.045, 0.05, PALETTE.star);
   for (let i = 0; i < 3; i++) {
-    const [gx, gz] = at(0.36, 0);
-    addBox(batch, gx, 0.46 + i * 0.09 + bob, gz, 0.055, 0.055, 0.055, PALETTE.star);
+    const btn = at(0.235 - i * 0.012, 0, 0.49 + i * 0.065 + bob);
+    addEllipsoid(batch, btn[0], btn[1], btn[2], 0.026, 0.026, 0.026, PALETTE.star, 10, 8);
   }
-  // rounded shoulders stepping down to angled arms and mittens
+  const chest = at(0.19, 0, 0.545 + bob);
+  addEllipsoid(batch, chest[0], chest[1], chest[2],
+    alongX ? 0.09 : 0.15, 0.11, alongX ? 0.15 : 0.09, shadeColor(PALETTE.coatLight, 1.08));
+  const medallion = at(0.27, 0, 0.575 + bob);
+  addEllipsoid(batch, medallion[0], medallion[1], medallion[2],
+    0.045, 0.055, 0.045, PALETTE.star, 12, 9);
+  // rounded shoulders; one arm reaches to the lantern, the other
+  // swings against the stride, both bent at the elbow
   for (const s of [-1, 1]) {
-    const [shX, shZ] = at(0, s * 0.36);
-    addBox(batch, shX, 0.56 + bob, shZ, 0.2, 0.16, 0.2, PALETTE.coat);
-    const [armX, armZ] = at(-s * swing * 1.4, s * 0.47);
-    addBox(batch, armX, 0.44 + bob * s, armZ, 0.15, 0.26, 0.17, PALETTE.coatDark);
-    const [handX, handZ] = at(-s * swing * 2.0, s * 0.5);
-    addBox(batch, handX, 0.3 + bob * s, handZ, 0.16, 0.1, 0.16, PALETTE.furTrim);
-    addBox(batch, handX, 0.22 + bob * s, handZ, 0.13, 0.11, 0.14, PALETTE.scarf);
+    const shoulder = at(0, s * 0.25, 0.575 + bob);
+    addEllipsoid(batch, shoulder[0], shoulder[1], shoulder[2],
+      0.11, 0.1, 0.11, PALETTE.coatLight);
   }
-  // Stage 7: segmented scarf ring, tail streaming and fluttering
-  for (const [along, across] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) {
-    const [sx, sz] = at(along, across);
-    addBox(batch, sx, 0.64 + bob, sz, 0.2, 0.12, 0.2,
-      (along + across) > 0 ? PALETTE.scarf : PALETTE.scarfDark);
+  const lanternShoulder = at(0.02, 0.26, 0.565 + bob);
+  const lanternElbow = at(0.24, 0.33, 0.48 + bob);
+  const lanternHand = at(0.47, 0.2, 0.47 + bob);
+  addCapsule(batch, lanternShoulder, lanternElbow, 0.085, 0.07, PALETTE.coat);
+  addCapsule(batch, lanternElbow, lanternHand, 0.065, 0.055, PALETTE.coatDark);
+  addEllipsoid(batch, lanternHand[0], lanternHand[1], lanternHand[2],
+    0.065, 0.06, 0.065, PALETTE.scarf);
+  const swingShoulder = at(-0.02, -0.26, 0.565 + bob);
+  const swingElbow = at(-0.14 - swing, -0.36, 0.45 + bob);
+  const swingHand = at(-0.05 - swing * 1.8, -0.4, 0.33 + bob);
+  addCapsule(batch, swingShoulder, swingElbow, 0.085, 0.07, PALETTE.coat);
+  addCapsule(batch, swingElbow, swingHand, 0.065, 0.055, PALETTE.coatDark);
+  addEllipsoid(batch, swingHand[0], swingHand[1], swingHand[2],
+    0.07, 0.075, 0.07, PALETTE.scarf);
+  const cuffAt = at(-0.1 - swing * 1.4, -0.39, 0.39 + bob);
+  addEllipsoid(batch, cuffAt[0], cuffAt[1], cuffAt[2], 0.07, 0.045, 0.07, PALETTE.furTrim);
+  // Stage 5: fur collar and red scarf as soft torus bands, the tail
+  // a chain of capsules streaming and fluttering behind
+  addRing(batch, x, 0.615 + bob, z, dir, side, 0.185, 0.055, PALETTE.furTrim, 1, 0.85);
+  addRing(batch, x, 0.65 + bob, z, dir, side, 0.17, 0.062, PALETTE.scarf, 1, 0.85);
+  const flutter = Math.sin(bobPhase * 1.7) * 0.06;
+  const tailA = at(-0.2, flutter * 0.4, 0.63 + bob);
+  const tailB = at(-0.42, flutter, 0.52 + bob);
+  const tailC = at(-0.58, flutter * 1.7, 0.4 + bob);
+  addCapsule(batch, tailA, tailB, 0.062, 0.054, PALETTE.scarf);
+  addCapsule(batch, tailB, tailC, 0.054, 0.042, PALETTE.scarfDark);
+  for (const off of [-0.045, 0, 0.045]) {
+    const fringeEnd = at(-0.66, flutter * 1.7 + off, 0.33 + bob);
+    addCapsule(batch, tailC, fringeEnd, 0.016, 0.01, PALETTE.furTrim, 7);
   }
-  const flutter = Math.sin(bobPhase * 1.7) * 0.05;
-  const [tailX, tailZ] = at(-0.38, flutter);
-  addBox(batch, tailX, 0.56 + bob, tailZ, 0.2, 0.22, 0.2, PALETTE.scarf);
-  const [tipX, tipZ] = at(-0.54, flutter * 1.8);
-  addBox(batch, tipX, 0.46 + bob, tipZ, 0.16, 0.16, 0.16, PALETTE.scarfDark);
-  addBox(batch, tipX, 0.37 + bob, tipZ, 0.17, 0.04, 0.17, PALETTE.furTrim);
-  // head: cheeks, eyes and hair fringe on the facing side
-  addBox(batch, x, 0.72 + bob, z, 0.34, 0.2, 0.34, PALETTE.skin);
+  // Stage 4: spherical head, hair cap behind, face on the front,
+  // domed cap with fur brim and a round red pompom
+  const head = at(0.01, 0, 0.69 + bob);
+  addEllipsoid(batch, head[0], head[1], head[2], 0.145, 0.15, 0.14, PALETTE.skin, 14, 10);
+  const hair = at(-0.045, 0, 0.72 + bob);
+  addEllipsoid(batch, hair[0], hair[1], hair[2], 0.14, 0.14, 0.138, PALETTE.hair, 14, 10);
+  const fringe = at(0.1, 0, 0.775 + bob);
+  addEllipsoid(batch, fringe[0], fringe[1], fringe[2],
+    alongX ? 0.06 : 0.12, 0.045, alongX ? 0.12 : 0.06, PALETTE.hair);
   for (const s of [-1, 1]) {
-    const [eyeX, eyeZ] = at(0.175, s * 0.08);
-    addBox(batch, eyeX, 0.74 + bob, eyeZ, 0.045, 0.06, 0.045, PALETTE.hair);
-    const [cheekX, cheekZ] = at(0.17, s * 0.13);
-    addBox(batch, cheekX, 0.68 + bob, cheekZ, 0.04, 0.05, 0.07, PALETTE.cheek);
+    const ear = at(0, s * 0.14, 0.685 + bob);
+    addEllipsoid(batch, ear[0], ear[1], ear[2], 0.035, 0.045, 0.035, PALETTE.skin, 10, 8);
+    const eye = at(0.135, s * 0.055, 0.71 + bob);
+    addEllipsoid(batch, eye[0], eye[1], eye[2], 0.02, 0.026, 0.02,
+      [0.08, 0.05, 0.04], 10, 8);
+    const browA = at(0.13, s * 0.03, 0.75 + bob);
+    const browB = at(0.125, s * 0.085, 0.745 + bob);
+    addCapsule(batch, browA, browB, 0.011, 0.009, PALETTE.hair, 7);
+    const cheek = at(0.125, s * 0.095, 0.655 + bob);
+    addEllipsoid(batch, cheek[0], cheek[1], cheek[2], 0.03, 0.028, 0.04, PALETTE.cheek, 10, 8);
   }
-  const [fringeX, fringeZ] = at(0.15, 0);
-  addBox(batch, fringeX, 0.8 + bob, fringeZ, 0.12, 0.07, 0.3, PALETTE.hair);
-  // fur-brimmed cap and the red pompom that marks the keeper
-  addBox(batch, x, 0.815 + bob, z, 0.42, 0.06, 0.42, PALETTE.furTrim);
-  addPyramid(batch, x, 0.83 + bob, z, 0.16, 0.05, shadeColor(PALETTE.hat, 1.15));
-  addBox(batch, x, 0.875 + bob, z, 0.11, 0.07, 0.11, PALETTE.scarf);
-  // cream fur collar ring and gold medallion, read from above
-  addBox(batch, x, 0.62 + bob, z, 0.46, 0.04, 0.46, PALETTE.furTrim);
-  const [medX, medZ] = at(0.3, 0);
-  addBox(batch, medX, 0.58 + bob, medZ, 0.13, 0.13, 0.13, PALETTE.star);
-  // framed lantern ahead: posts, warm core, cap and handle
-  const [lanX, lanZ] = at(0.55, 0.18);
-  addBox(batch, lanX, 0.02, lanZ, 0.4, 0.02, 0.4, [0.99, 0.85, 0.55]);
-  addBox(batch, lanX, 0.24 + bob, lanZ, 0.34, 0.03, 0.34, [0.98, 0.85, 0.55]);
-  addBox(batch, lanX, 0.4 + bob, lanZ, 0.17, 0.24, 0.17, PALETTE.lantern);
+  const nose = at(0.15, 0, 0.675 + bob);
+  addEllipsoid(batch, nose[0], nose[1], nose[2], 0.028, 0.032, 0.028,
+    shadeColor(PALETTE.skin, 0.94), 10, 8);
+  const mouth = at(0.14, 0, 0.625 + bob);
+  addEllipsoid(batch, mouth[0], mouth[1], mouth[2],
+    alongX ? 0.018 : 0.04, 0.014, alongX ? 0.04 : 0.018, [0.55, 0.25, 0.2], 10, 8);
+  for (const s of [-1, 1]) {
+    const lock = at(-0.02, s * 0.135, 0.66 + bob);
+    addEllipsoid(batch, lock[0], lock[1], lock[2], 0.05, 0.09, 0.05, PALETTE.hair, 10, 8);
+  }
+  addRing(batch, x, 0.785 + bob, z, dir, side, 0.145, 0.042, PALETTE.furTrim, 1, 0.92);
+  addLathe(batch, x, z, dir, side, [
+    [0.155, 0.79 + bob, PALETTE.hat],
+    [0.15, 0.82 + bob, shadeColor(PALETTE.hat, 1.18)],
+    [0.11, 0.845 + bob, shadeColor(PALETTE.hat, 1.3)],
+    [0.05, 0.86 + bob, shadeColor(PALETTE.hat, 1.4)],
+    [0.005, 0.865 + bob, shadeColor(PALETTE.hat, 1.45)],
+  ], 1, 0.92);
+  addEllipsoid(batch, x, 0.855 + bob, z, 0.052, 0.052, 0.052, PALETTE.scarf, 12, 9);
+  // Stage 6: round glass lantern hanging from the reaching hand,
+  // domed cap, capsule posts, warm gradient pool on the ice
+  const lantern = at(0.52, 0.2, 0.33 + bob);
+  addGradientDisc(batch, lantern[0], 0.02, lantern[2], 0.42, 0.42,
+    [0.99, 0.82, 0.5], PALETTE.corridor);
+  const handleTop = at(0.47, 0.2, 0.47 + bob);
+  const handleBase = at(0.52, 0.2, 0.44 + bob);
+  addCapsule(batch, handleTop, handleBase, 0.016, 0.016, PALETTE.belt, 8);
+  addLathe(batch, lantern[0], lantern[2], dir, side, [
+    [0.145, 0.405 + bob, PALETTE.gateWood],
+    [0.11, 0.435 + bob, shadeColor(PALETTE.gateWood, 1.2)],
+    [0.05, 0.455 + bob, shadeColor(PALETTE.gateWood, 1.35)],
+    [0.005, 0.46 + bob, PALETTE.belt],
+  ], 1, 1);
+  addEllipsoid(batch, lantern[0], lantern[1], lantern[2],
+    0.11, 0.125, 0.11, PALETTE.lantern, 14, 10);
+  const flame = at(0.52, 0.2, 0.32 + bob);
+  addEllipsoid(batch, flame[0], flame[1], flame[2], 0.04, 0.065, 0.04,
+    [1.0, 0.88, 0.55], 12, 9);
   for (const [ox, oz] of [[0.1, 0.1], [0.1, -0.1], [-0.1, 0.1], [-0.1, -0.1]]) {
-    addBox(batch, lanX + ox, 0.4 + bob, lanZ + oz, 0.035, 0.28, 0.035, PALETTE.gateWood);
+    addCapsule(batch,
+      [lantern[0] + ox, 0.22 + bob, lantern[2] + oz],
+      [lantern[0] + ox * 0.9, 0.41 + bob, lantern[2] + oz * 0.9],
+      0.016, 0.014, PALETTE.gateWood, 8);
   }
-  addBox(batch, lanX, 0.56 + bob, lanZ, 0.27, 0.05, 0.27, PALETTE.gateWood);
-  addBox(batch, lanX, 0.62 + bob, lanZ, 0.05, 0.09, 0.05, PALETTE.belt);
+  addRing(batch, lantern[0], 0.215 + bob, lantern[2], dir, side,
+    0.105, 0.026, PALETTE.gateWood, 1, 1);
 }
