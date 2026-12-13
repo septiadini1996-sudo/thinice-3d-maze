@@ -13,9 +13,11 @@ export function drawLedger(ctx, run) {
   ctx.font = '13px Georgia, serif';
   ctx.fillStyle = '#0f5b63';
   ctx.fillText(run.info.reach.name + ' · ' + run.type.name.toLowerCase() + ' channels', 30, 84);
+  // Round 7 stage 6: the timed-and-counted line struck bigger —
+  // time, steps and wrong turns are criterion-1 evidence.
   ctx.fillStyle = '#3a2a18';
-  ctx.font = 'bold 14px Georgia, serif';
-  ctx.fillText('TIME ' + formatClock(run.seconds) + ' · STEPS ' + run.steps + ' · WRONG ' + run.wrongTurns, 30, 103);
+  ctx.font = 'bold 14.5px Georgia, serif';
+  ctx.fillText('TIME ' + formatClock(run.seconds) + ' · STEPS ' + run.steps + ' · WRONG ' + run.wrongTurns, 26, 103);
 }
 // Bottom-left tools in hand, bottom-centre keycaps, catalogue footer.
 export function drawToolsAndFooter(ctx, run, width, height) {

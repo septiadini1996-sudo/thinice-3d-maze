@@ -1,10 +1,6 @@
 import { addBox, addQuad } from './box-batch.js';
 import { addEllipsoid, addCapsule, addGradientDisc } from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
-// Cracks are double-struck so they read on pale ice: a bright frost
-// rim with a near-black core inside it. Fresh cracks rim white;
-// glowing cracks rim amber. Then the tile tilts into snow-topped
-// shards over black water ringed with foam.
 export function buildCracks(batch, run, time) {
   for (const [key, stage] of run.trail.stages) {
     if (stage < 0) continue;
@@ -27,9 +23,6 @@ function stroke(batch, x1, z1, x2, z2, width, lift, color) {
   ], color);
 }
 function crackWeb(batch, x, y, reach, rimColor) {
-  // Stage 4: one main split runs across the tile as a jagged
-  // polyline, with shorter branches forking off it — ice tearing
-  // along a line of weakness, not a stamped starburst spider.
   const angle = hash2(x, y, 99) * Math.PI;
   const ux = Math.cos(angle), uz = Math.sin(angle);
   const px = -uz, pz = ux;
@@ -41,13 +34,14 @@ function crackWeb(batch, x, y, reach, rimColor) {
   }
   for (let i = 0; i < 4; i++) {
     const taper = 1 - Math.abs(i - 1.5) * 0.22;
-    // Stage 4, polish round 6: rim and core struck wider — the
-    // chase must read in one still frame at contact-sheet size,
     // not as hairlines the eye has to hunt for.
+    // Round 7 stage 4: main split struck wider again, rim and
+    // near-black core both, so the trail behind her reads as a
+    // torn black line on bright ice in one still frame.
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.078 * taper, 0.02, rimColor);
+      0.096 * taper, 0.02, rimColor);
     stroke(batch, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
-      0.044 * taper, 0.027, PALETTE.crackCore);
+      0.058 * taper, 0.027, PALETTE.crackCore);
   }
   // branches fork off the inner points, alternating sides
   for (let i = 1; i <= 3; i++) {
@@ -59,10 +53,10 @@ function crackWeb(batch, x, y, reach, rimColor) {
     const bend = ba + sideSign * 0.45;
     const ex = mx + Math.cos(bend) * blen * 0.5;
     const ez = mz + Math.sin(bend) * blen * 0.5;
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.05, 0.02, rimColor);
-    stroke(batch, mx, mz, ex, ez, 0.036, 0.02, rimColor);
-    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.026, 0.027, PALETTE.crackCore);
-    stroke(batch, mx, mz, ex, ez, 0.018, 0.027, PALETTE.crackCore);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.062, 0.02, rimColor);
+    stroke(batch, mx, mz, ex, ez, 0.046, 0.02, rimColor);
+    stroke(batch, pts[i][0], pts[i][1], mx, mz, 0.034, 0.027, PALETTE.crackCore);
+    stroke(batch, mx, mz, ex, ez, 0.024, 0.027, PALETTE.crackCore);
     addEllipsoid(batch, mx, 0.033, mz, 0.032, 0.02, 0.026,
       shadeColor(PALETTE.frost, 0.85), 7, 5);
   }

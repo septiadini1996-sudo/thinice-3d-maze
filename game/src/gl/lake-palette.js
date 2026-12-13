@@ -8,21 +8,28 @@ export const PALETTE = {
   // Polish round 6: one step deeper again, so the corridor is
   // jewel water between sapphire walls and the amber trail and
   // dark crack cores carry the frame.
-  corridor: [0.24, 0.66, 0.82],
-  corridorAlt: [0.2, 0.56, 0.76],
-  corridorHeart: [0.45, 0.8, 0.9],
+  // Round 7 stage 3: corridor lifted pale and bright so the
+  // walkable route is the lightest thing in the maze and dark
+  // crack cores strike against it at contact-sheet size.
+  corridor: [0.34, 0.76, 0.89],
+  corridorAlt: [0.27, 0.65, 0.83],
+  corridorHeart: [0.64, 0.91, 0.96],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],
-  wallTop: [0.07, 0.32, 0.56],
-  wallDeep: [0.03, 0.20, 0.42],
+  // Round 7 stage 3: walls sunk deeper sapphire against the
+  // brightened corridor — route versus wall in one glance.
+  wallTop: [0.05, 0.27, 0.52],
+  wallDeep: [0.02, 0.16, 0.38],
   wallBand: [0.20, 0.48, 0.64],
   wallSnow: [0.80, 0.89, 0.97],
   frost: [0.70, 0.85, 0.95],
   icicle: [0.82, 0.94, 0.99],
-  crackCore: [0.03, 0.14, 0.26],
-  crackRim: [0.97, 0.99, 1.0],
-  crackGlow: [1.0, 0.62, 0.28],
+  // Round 7 stage 4: crack core near-black, rim pure white,
+  // glow hotter amber — the chase behind her cannot be missed.
+  crackCore: [0.01, 0.07, 0.16],
+  crackRim: [1.0, 1.0, 1.0],
+  crackGlow: [1.0, 0.55, 0.18],
   openWater: [0.02, 0.10, 0.18],
   shard: [0.62, 0.85, 0.92],
   shardSnow: [0.90, 0.96, 0.99],

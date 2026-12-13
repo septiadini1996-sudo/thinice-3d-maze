@@ -7,12 +7,11 @@ export function followSkater(camera, target, dt) {
   camera.y = lerp(camera.y, target.y, speed);
 }
 export function cameraEye(camera) {
-  // Stage 1, visual maximum: higher and less far south (8.1 -> 9.0
-  // high, 4.3 -> 3.35 south). The old tilt hid the skater behind
-  // the corridor's south wall on the cover; this steeper tilt
-  // keeps her whole figure, the cracks behind her and the exit
-  // flag in one readable frame, walls still showing their faces.
-  return [camera.x, 9.0, camera.y + 3.35];
+  // Round 7 stage 1: one step closer (9.0 -> 8.4 high, 3.35 ->
+  // 3.1 south) so skater, crack trail and exit flag all grow in
+  // frame together; the steep tilt still keeps her whole figure
+  // clear of the corridor's south wall, faces still showing.
+  return [camera.x, 8.4, camera.y + 3.1];
 }
 export function viewBounds(camera, grid) {
   return {
