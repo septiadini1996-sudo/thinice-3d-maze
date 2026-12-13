@@ -23,8 +23,22 @@ export function drawMinimap(ctx, run, width) {
   ctx.fillStyle = '#b07a2a';
   ctx.fillRect(gx + run.gate.x * cw - 2, gy + run.gate.y * ch - 2, 6, 6);
   if (exitIsSeen(run.player, run.exit, run.lanternBoost)) {
+    // a tiny flag on a pole, not a plain square
+    const fx = gx + (run.exit.x + 0.5) * cw;
+    const fy = gy + (run.exit.y + 0.5) * ch;
+    ctx.strokeStyle = '#3a2a18';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(fx - 3, fy + 6);
+    ctx.lineTo(fx - 3, fy - 7);
+    ctx.stroke();
     ctx.fillStyle = '#c0392b';
-    ctx.fillRect(gx + run.exit.x * cw - 3, gy + run.exit.y * ch - 3, 8, 8);
+    ctx.beginPath();
+    ctx.moveTo(fx - 3, fy - 7);
+    ctx.lineTo(fx + 6, fy - 4.5);
+    ctx.lineTo(fx - 3, fy - 2);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.fillStyle = '#e8a13a';
   ctx.beginPath();

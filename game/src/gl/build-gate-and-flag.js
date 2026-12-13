@@ -1,5 +1,6 @@
 import { addBox, addQuad } from './box-batch.js';
 import { addEllipsoid, addCapsule, addGradientDisc } from './rounded-primitives.js';
+import { buildWavingFlag } from './flag-that-waves-in-segments.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
 // Entrance gate: tall timber posts with snow caps, a crossbeam with
 // muted snow, a hanging name plaque, red pennants, twin lanterns and
@@ -59,22 +60,22 @@ export function buildEntranceGate(batch, gate) {
       [0.55, 0.75, 0.82], 9, 5);
   }
 }
-// Exit flag, drawn only when seen through the fog.
+// Exit flag, drawn only when seen through the fog. The pole now
+// stands taller than the walls and the cloth waves in segments,
+// so the goal reads the moment it enters sight.
 export function buildExitFlag(batch, exit, wavePhase) {
   const x = exit.x, z = exit.y;
-  addCapsule(batch, [x, 0, z], [x, 1.02, z], 0.04, 0.03, PALETTE.gateWood, 8);
-  addEllipsoid(batch, x, 1.06, z, 0.055, 0.055, 0.055, PALETTE.star, 10, 8);
-  const wave = Math.sin(wavePhase) * 0.06;
-  addQuad(batch, [
-    [x + 0.04, 0.98, z], [x + 0.52, 0.92 + wave, z],
-    [x + 0.52, 0.68 + wave, z], [x + 0.04, 0.72, z],
-  ], PALETTE.flag, [0, 0, 1]);
+  addCapsule(batch, [x, 0, z], [x, 1.42, z], 0.045, 0.032, PALETTE.gateWood, 8);
+  addEllipsoid(batch, x, 1.48, z, 0.07, 0.07, 0.07, PALETTE.star, 10, 8);
+  addEllipsoid(batch, x, 0.05, z, 0.2, 0.09, 0.2,
+    shadeColor(PALETTE.wallSnow, 0.96), 10, 6);
+  buildWavingFlag(batch, x, z, wavePhase);
   // golden ring of stones marking the exit tile
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    addEllipsoid(batch, x + Math.cos(a) * 0.34, 0.03, z + Math.sin(a) * 0.34,
-      0.07, 0.04, 0.06, shadeColor([0.9, 0.75, 0.4], 0.9 + (i % 3) * 0.08), 8, 5);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    addEllipsoid(batch, x + Math.cos(a) * 0.4, 0.035, z + Math.sin(a) * 0.4,
+      0.085, 0.05, 0.07, shadeColor([0.92, 0.76, 0.4], 0.9 + (i % 3) * 0.08), 8, 5);
   }
-  addGradientDisc(batch, x, 0.018, z, 0.4, 0.4, [0.98, 0.85, 0.5],
-    PALETTE.corridor, 5, 16);
+  addGradientDisc(batch, x, 0.018, z, 0.58, 0.58, [0.99, 0.86, 0.5],
+    PALETTE.corridor, 6, 20);
 }

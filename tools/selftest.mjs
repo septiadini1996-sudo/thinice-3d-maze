@@ -18,6 +18,7 @@ import { planLine } from '../game/src/plan/route-plan-preview.js';
 import { intentLine } from '../game/src/plan/ice-intent-next-then.js';
 import { depthTotal } from '../game/src/plan/depth-you-can-count.js';
 import { snapIntoPlace } from '../game/src/feel/skater-snaps-into-place.js';
+import { stageShot } from '../game/src/scenes/stage-the-shots.js';
 
 let passed = 0, failed = 0;
 const check = (name, ok) => { if (ok) { passed++; } else { failed++; console.log('FAIL', name); } };
@@ -82,6 +83,20 @@ check('wall step refused', tryStep(wallRun, DIRECTIONS[0]) === 'wall' || wallRun
 const score = scoreRun({ seconds: 52.4, steps: 80, wrongTurns: 5, shells: 2, stars: 1 });
 check('score positive', score.total > 0);
 check('grade letter', 'ABCDE'.includes(gradeForScore(score.total)));
+
+// cover staging shows the exit flag, numbers tell one run
+const coverRun = makeRun(85);
+stageShot(coverRun, 'cover');
+check('cover sees the exit flag', exitIsSeen(coverRun.player, coverRun.exit, 0));
+const mapRun = makeRun(85);
+stageShot(mapRun, 'map');
+const wonRun = makeRun(85);
+stageShot(wonRun, 'won');
+check('shots sync one run',
+  coverRun.steps < mapRun.steps && mapRun.steps < wonRun.steps
+  && coverRun.seconds < mapRun.seconds && mapRun.seconds < wonRun.seconds
+  && mapFilledPercent(coverRun.explored) <= mapFilledPercent(mapRun.explored)
+  && mapFilledPercent(mapRun.explored) <= mapFilledPercent(wonRun.explored));
 
 console.log('selftest ' + passed + '/' + (passed + failed));
 process.exit(failed ? 1 : 0);

@@ -28,8 +28,9 @@ let camera = makeCamera();
 camera.x = run.player.x; camera.y = run.player.y;
 if (shot && shot !== 'menu') {
   screen = stageShot(run, shot);
-  addWrongTurns(run, shot === 'cover' ? 4 : 5);
-  camera.x = run.player.x; camera.y = run.player.y;
+  addWrongTurns(run, 5);
+  camera.x = run.player.x + (run.cameraLead?.x || 0);
+  camera.y = run.player.y + (run.cameraLead?.y || 0);
 }
 void feelCount(); void MODES; void weatherForLake(lake);
 
@@ -99,7 +100,10 @@ function frame(now) {
       if (run.glide.t >= 1) { run.renderPos = { ...run.glide.to }; run.glide = null; }
     }
   }
-  followSkater(camera, run.renderPos, dt);
+  followSkater(camera, {
+    x: run.renderPos.x + (run.cameraLead?.x || 0),
+    y: run.renderPos.y + (run.cameraLead?.y || 0),
+  }, dt);
   clampCamera(camera, run.grid);
   const shake = traumaShake.offset(dt, time);
   drawLake(renderer, run, { x: camera.x + shake.x, y: camera.y + shake.y }, time);

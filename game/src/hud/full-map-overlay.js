@@ -28,8 +28,21 @@ export function drawFullMap(ctx, run, width, height) {
   ctx.fillStyle = '#b07a2a';
   ctx.fillRect(gx + run.gate.x * cw - 3, gy + run.gate.y * ch - 3, 10, 10);
   if (exitIsSeen(run.player, run.exit, run.lanternBoost)) {
+    const fx = gx + (run.exit.x + 0.5) * cw;
+    const fy = gy + (run.exit.y + 0.5) * ch;
+    ctx.strokeStyle = '#3a2a18';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fx - 4, fy + 8);
+    ctx.lineTo(fx - 4, fy - 10);
+    ctx.stroke();
     ctx.fillStyle = '#c0392b';
-    ctx.fillRect(gx + run.exit.x * cw - 4, gy + run.exit.y * ch - 4, 12, 12);
+    ctx.beginPath();
+    ctx.moveTo(fx - 4, fy - 10);
+    ctx.lineTo(fx + 9, fy - 6);
+    ctx.lineTo(fx - 4, fy - 2);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.fillStyle = '#e8a13a';
   ctx.beginPath();

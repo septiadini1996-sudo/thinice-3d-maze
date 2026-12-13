@@ -1,0 +1,48 @@
+import { addQuad } from './box-batch.js';
+import { PALETTE, shadeColor } from './lake-palette.js';
+// The exit flag as three cloth segments, each lifted by its own
+// phase of the wave, so the banner ripples instead of sliding as
+// one stiff card. A cream stripe rides the middle segment and a
+// gold hem closes the fly end, readable at contact-sheet size.
+export function buildWavingFlag(batch, x, z, wavePhase) {
+  const top = 1.34;
+  const height = 0.42;
+  const segW = 0.24;
+  for (let i = 0; i < 3; i++) {
+    const x0 = x + 0.05 + i * segW;
+    const x1 = x0 + segW;
+    const lift0 = Math.sin(wavePhase + i * 0.9) * 0.045 * i;
+    const lift1 = Math.sin(wavePhase + (i + 1) * 0.9) * 0.045 * (i + 1);
+    const taper = i * 0.035;
+    const cloth = shadeColor(PALETTE.flag, 1 - i * 0.09);
+    addQuad(batch, [
+      [x0, top - taper + lift0, z],
+      [x1, top - taper - 0.035 + lift1, z],
+      [x1, top - height + taper + lift1, z],
+      [x0, top - height + taper + lift0, z],
+    ], cloth, [0, 0.25, 1]);
+    // the same cloth seen from behind, a shade darker
+    addQuad(batch, [
+      [x0, top - taper + lift0, z - 0.012],
+      [x0, top - height + taper + lift0, z - 0.012],
+      [x1, top - height + taper + lift1, z - 0.012],
+      [x1, top - taper - 0.035 + lift1, z - 0.012],
+    ], shadeColor(cloth, 0.78), [0, 0.25, -1]);
+  }
+  // cream stripe across the middle segment
+  const stripeLift = Math.sin(wavePhase + 1.35) * 0.06;
+  addQuad(batch, [
+    [x + 0.29, top - 0.16 + stripeLift, z + 0.006],
+    [x + 0.53, top - 0.2 + stripeLift, z + 0.006],
+    [x + 0.53, top - 0.28 + stripeLift, z + 0.006],
+    [x + 0.29, top - 0.24 + stripeLift, z + 0.006],
+  ], [0.98, 0.94, 0.84], [0, 0.25, 1]);
+  // gold hem at the fly end
+  const hemLift = Math.sin(wavePhase + 2.7) * 0.135;
+  addQuad(batch, [
+    [x + 0.72, top - 0.105 + hemLift, z + 0.004],
+    [x + 0.78, top - 0.12 + hemLift, z + 0.004],
+    [x + 0.78, top - height + 0.1 + hemLift, z + 0.004],
+    [x + 0.72, top - height + 0.085 + hemLift, z + 0.004],
+  ], PALETTE.star, [0, 0.25, 1]);
+}

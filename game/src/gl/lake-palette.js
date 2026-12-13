@@ -2,14 +2,14 @@
 // dark crack cores read against it; wall snow is near-white but only
 // ever laid as clustered drifts, never as flat grey slabs.
 export const PALETTE = {
-  corridor: [0.55, 0.82, 0.90],
+  corridor: [0.42, 0.80, 0.90],
   corridorAlt: [0.43, 0.73, 0.85],
   corridorHeart: [0.74, 0.92, 0.96],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],
-  wallTop: [0.10, 0.34, 0.52],
-  wallDeep: [0.05, 0.22, 0.38],
+  wallTop: [0.07, 0.32, 0.56],
+  wallDeep: [0.03, 0.20, 0.42],
   wallBand: [0.20, 0.48, 0.64],
   wallSnow: [0.80, 0.89, 0.97],
   frost: [0.70, 0.85, 0.95],
@@ -21,7 +21,7 @@ export const PALETTE = {
   shard: [0.62, 0.85, 0.92],
   shardSnow: [0.90, 0.96, 0.99],
   foam: [0.92, 0.97, 0.99],
-  coat: [0.02, 0.52, 0.40],
+  coat: [0.01, 0.56, 0.42],
   coatLight: [0.08, 0.64, 0.48],
   coatDark: [0.01, 0.38, 0.30],
   furTrim: [0.96, 0.93, 0.86],
@@ -34,16 +34,16 @@ export const PALETTE = {
   boot: [0.32, 0.19, 0.11],
   blade: [0.85, 0.90, 0.95],
   belt: [0.36, 0.22, 0.12],
-  flag: [0.85, 0.16, 0.14],
+  flag: [0.90, 0.14, 0.12],
   gateWood: [0.42, 0.28, 0.16],
-  lantern: [1.0, 0.72, 0.30],
+  lantern: [1.0, 0.74, 0.28],
   shell: [0.98, 0.82, 0.55],
   star: [1.0, 0.85, 0.25],
   snowfield: [0.96, 0.98, 1.0],
   snowShore: [0.86, 0.93, 0.99],
   pineGreen: [0.10, 0.34, 0.30],
   fog: [0.10, 0.20, 0.34],
-  sky: [0.07, 0.14, 0.28],
+  sky: [0.05, 0.13, 0.32],
 };
 export const shadeColor = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
 export const mixColor = (a, b, t) => [

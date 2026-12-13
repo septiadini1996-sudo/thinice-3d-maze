@@ -48,19 +48,25 @@ void main() {
   float streak = 1.0 - upright * 0.14 * step(0.82, hash(vec3(floor((vWorld.x + vWorld.z) * 16.0), 7.0, 3.0)));
   float crystal = 1.0 + step(0.5, n.y) * 0.12 * step(0.9, hash(floor(vWorld * 30.0)));
   vec3 albedo = vColor * blotch * grain * strata * streak * crystal;
-  // Hemisphere ambient: cold sky above, deep ice bounce below.
-  vec3 hemi = mix(vec3(0.16, 0.24, 0.38), vec3(0.55, 0.68, 0.88), n.y * 0.5 + 0.5);
-  vec3 color = albedo * hemi * 0.78;
-  // Moon directional: cool key light with specular sheen on up-facing ice.
+  // Hemisphere ambient: sapphire sky above, deep teal bounce below.
+  vec3 hemi = mix(vec3(0.13, 0.26, 0.40), vec3(0.52, 0.72, 0.95), n.y * 0.5 + 0.5);
+  vec3 color = albedo * hemi * 0.82;
+  // Moon directional: a gilded key light, cool at its heart and
+  // warm at the edge, with a jewel specular sheen on up-facing ice.
   vec3 moonDir = normalize(vec3(-0.45, 0.8, 0.35));
   float diffuse = max(dot(n, moonDir), 0.0);
-  color += albedo * vec3(0.75, 0.85, 1.05) * diffuse * 0.52;
+  color += albedo * vec3(0.82, 0.90, 1.08) * diffuse * 0.56;
+  color += albedo * vec3(1.0, 0.82, 0.52) * pow(diffuse, 3.0) * 0.16;
   vec3 halfVec = normalize(moonDir + viewDir);
   float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * step(0.5, n.y);
-  color += vec3(0.65, 0.8, 1.0) * spec * 0.72;
-  // Rim light: aurora-tinted edge glow separates walls from the night.
+  color += vec3(0.72, 0.86, 1.0) * spec * 0.85;
+  color += vec3(1.0, 0.84, 0.52) * pow(spec, 2.0) * 0.45;
+  // Rim light: aurora edge glow, emerald melting to violet across
+  // the lake, separating every wall from the night.
   float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
-  color += vec3(0.3, 0.75, 0.65) * rim * 0.26;
+  vec3 aurora = mix(vec3(0.25, 0.9, 0.68), vec3(0.58, 0.42, 0.95),
+    clamp(vWorld.x / 27.0, 0.0, 1.0));
+  color += aurora * rim * 0.34;
   // Ice sparkle: rare glints on up-facing surfaces as the camera moves.
   float glint = step(0.985, hash(floor(vWorld * 22.0) + floor(uTime * 2.0))) * step(0.5, n.y);
   color += vec3(0.9, 0.97, 1.0) * glint * 0.5;
@@ -70,15 +76,23 @@ void main() {
   float flicker = 0.92 + 0.08 * sin(uTime * 11.0) * sin(uTime * 5.3 + 1.7);
   float falloff = flicker / (1.0 + lanternDist * lanternDist * 0.42);
   float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
-  color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 2.2;
-  color += vec3(1.0, 0.72, 0.38) * falloff * 0.3;
+  color += albedo * vec3(1.0, 0.66, 0.30) * falloff * (0.35 + lanternDiffuse) * 2.45;
+  color += vec3(1.0, 0.74, 0.36) * falloff * 0.38;
+  // lantern specular: a molten-gold streak on polished ice
+  vec3 lanternHalf = normalize(normalize(toLantern) + viewDir);
+  float lanternSpec = pow(max(dot(n, lanternHalf), 0.0), 36.0) * step(0.5, n.y);
+  color += vec3(1.0, 0.78, 0.42) * lanternSpec * falloff * 1.1;
   // contact shadow: upright faces darken toward their base, and
   // up-facing ice darkens near wall feet via a soft AO band
   color *= 1.0 - upright * 0.3 * (1.0 - clamp(vWorld.y, 0.0, 1.0));
   // saturation lift so the emerald coat and red scarf sing at
   // contact-sheet size without washing the ice
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
-  color = mix(vec3(luma), color, 1.14);
+  color = mix(vec3(luma), color, 1.22);
+  // split tone, the luxury grade: teal-sapphire shadows,
+  // champagne highlights, so the frame reads graded, not raw
+  color = mix(color * vec3(0.88, 1.02, 1.14), color * vec3(1.10, 1.02, 0.88),
+    smoothstep(0.08, 0.72, luma));
   // Stage 6: aerial depth — distant ice cools toward blue before
   // the fog takes it, so near and far walls separate by colour.
   float fog = smoothstep(uFogNear, uFogFar, dist);
