@@ -8,7 +8,7 @@ export function followSkater(camera, target, dt) {
 }
 export function cameraEye(camera) {
   // High above, tilted slightly south so wall faces read.
-  return [camera.x, 9.2, camera.y + 4.9];
+  return [camera.x, 8.7, camera.y + 4.65];
 }
 export function viewBounds(camera, grid) {
   return {

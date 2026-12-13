@@ -1,5 +1,7 @@
 import { addBox } from './box-batch.js';
-import { addEllipsoid, addCapsule, addLathe, addRing } from './rounded-primitives.js';
+import {
+  addEllipsoid, addCapsule, addLathe, addRing, addGradientDisc,
+} from './rounded-primitives.js';
 import { PALETTE, shadeColor } from './lake-palette.js';
 // Snowfield the lake sits in: drifts and pines ring the maze so it
 // rests on winter ground instead of floating in the night sky.
@@ -69,6 +71,17 @@ function pineTree(batch, x, z, scale, shade) {
   // rounded snow mound at the roots
   addEllipsoid(batch, x, -0.08, z, 0.62 * scale, 0.18 * scale, 0.55 * scale,
     shadeColor(PALETTE.wallSnow, 0.94), 10, 5);
+  // moon shadow pooled to the south-east, grounding the tree
+  addGradientDisc(batch, x + 0.35 * scale, -0.06, z + 0.3 * scale,
+    0.85 * scale, 0.7 * scale, [0.42, 0.58, 0.74], PALETTE.snowfield, 4, 14);
+  // snow clumps caught on the lowest branches, hash-scattered
+  for (let i = 0; i < 4; i++) {
+    const a = shade * 9 + i * 1.7;
+    addEllipsoid(batch,
+      x + Math.cos(a) * 0.55 * scale, 0.52 * scale, z + Math.sin(a) * 0.55 * scale,
+      0.14 * scale, 0.06 * scale, 0.12 * scale,
+      shadeColor(PALETTE.wallSnow, 0.9), 8, 5);
+  }
 }
 export function buildPines(batch, grid) {
   // a loose forest ring beyond the walls; gaps at the west gate row

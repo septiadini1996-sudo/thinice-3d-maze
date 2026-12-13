@@ -27,7 +27,9 @@ function stroke(batch, x1, z1, x2, z2, width, lift, color) {
   ], color);
 }
 function crackWeb(batch, x, y, reach, rimColor) {
-  const arms = 6;
+  // Arm count varies per tile so the trail never reads as stamped
+  // starbursts: five to seven splits, each its own length.
+  const arms = 5 + Math.floor(hash2(x, y, 99) * 3);
   for (let i = 0; i < arms; i++) {
     const angle = (i / arms) * Math.PI * 2 + hash2(x, y, i) * 0.7;
     const len = reach * (0.55 + hash2(x + i, y, 21) * 0.5);
@@ -52,8 +54,11 @@ function crackWeb(batch, x, y, reach, rimColor) {
     stroke(batch, mx, mz, fx, fz, 0.012, 0.027, PALETTE.crackCore);
   }
   // impact crater: gradient frost pool, dark heart, raised rim beads
-  addGradientDisc(batch, x, 0.018, y, 0.24, 0.24, rimColor, PALETTE.corridor, 5, 16);
-  addEllipsoid(batch, x, 0.026, y, 0.075, 0.02, 0.075, PALETTE.crackCore, 9, 5);
+  addGradientDisc(batch, x, 0.018, y, 0.19, 0.19, rimColor, PALETTE.corridor, 5, 16);
+  addEllipsoid(batch, x, 0.026, y, 0.06, 0.018, 0.06, PALETTE.crackCore, 9, 5);
+  // a second, fainter echo ring where the shockwave stopped
+  addGradientDisc(batch, x, 0.014, y, 0.34, 0.34,
+    shadeColor(rimColor, 0.75), PALETTE.corridor, 4, 18);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 + hash2(x, y, 71 + i);
     addEllipsoid(batch, x + Math.cos(a) * 0.15, 0.032, y + Math.sin(a) * 0.15,
@@ -106,6 +111,14 @@ export function buildCollectibles(batch, run, time) {
     addGradientDisc(batch, item.x, 0.02, item.y, 0.3, 0.3,
       item.kind === 'shell' ? [0.99, 0.88, 0.62] : [1.0, 0.92, 0.55],
       PALETTE.corridor, 5, 16);
+    // orbiting sparkle motes so prizes twinkle against the ice
+    for (let i = 0; i < 3; i++) {
+      const a = spin * 1.4 + i * 2.1;
+      addEllipsoid(batch,
+        item.x + Math.cos(a) * 0.24, 0.16 + bob + Math.sin(a * 2) * 0.07,
+        item.y + Math.sin(a) * 0.24, 0.022, 0.022, 0.022,
+        [1.0, 0.96, 0.8], 7, 5);
+    }
     if (item.kind === 'shell') {
       // Stage 5 detail: a real spiral shell — shrinking ellipsoid
       // whorls curling into a pearl heart, never a cube.

@@ -76,18 +76,18 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   // dark hem up to the lit chest, wider across than front to back.
   addLathe(batch, x, z, dir, side, [
     [0.02, 0.22 + bob, PALETTE.coatDark],
-    [0.27, 0.235 + bob, PALETTE.coatDark],
-    [0.32, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
-    [0.305, 0.37 + bob, PALETTE.coat],
-    [0.3, 0.44 + bob, PALETTE.coat],
-    [0.285, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
-    [0.25, 0.585 + bob, PALETTE.coatLight],
-    [0.17, 0.63 + bob, PALETTE.coatLight],
+    [0.3, 0.235 + bob, PALETTE.coatDark],
+    [0.355, 0.29 + bob, shadeColor(PALETTE.coat, 0.82)],
+    [0.34, 0.37 + bob, PALETTE.coat],
+    [0.335, 0.44 + bob, PALETTE.coat],
+    [0.315, 0.52 + bob, shadeColor(PALETTE.coatLight, 0.92)],
+    [0.28, 0.585 + bob, PALETTE.coatLight],
+    [0.19, 0.63 + bob, PALETTE.coatLight],
     [0.05, 0.645 + bob, PALETTE.coat],
   ], 1, 0.8);
   // fur hem, soft belt with round brass buckle, button spine
-  addRing(batch, x, 0.26 + bob, z, dir, side, 0.29, 0.05, PALETTE.furTrim, 1, 0.8);
-  addRing(batch, x, 0.425 + bob, z, dir, side, 0.295, 0.032, PALETTE.belt, 1, 0.8);
+  addRing(batch, x, 0.26 + bob, z, dir, side, 0.325, 0.055, PALETTE.furTrim, 1, 0.8);
+  addRing(batch, x, 0.425 + bob, z, dir, side, 0.33, 0.035, PALETTE.belt, 1, 0.8);
   const buckle = at(0.245, 0, 0.425 + bob);
   addEllipsoid(batch, buckle[0], buckle[1], buckle[2], 0.05, 0.045, 0.05, PALETTE.star);
   for (let i = 0; i < 3; i++) {
@@ -121,9 +121,9 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   // rounded shoulders; one arm reaches to the lantern, the other
   // swings against the stride, both bent at the elbow
   for (const s of [-1, 1]) {
-    const shoulder = at(0, s * 0.25, 0.575 + bob);
+    const shoulder = at(0, s * 0.29, 0.575 + bob);
     addEllipsoid(batch, shoulder[0], shoulder[1], shoulder[2],
-      0.11, 0.1, 0.11, PALETTE.coatLight);
+      0.125, 0.11, 0.125, PALETTE.coatLight);
   }
   const lanternShoulder = at(0.02, 0.26, 0.565 + bob);
   const lanternElbow = at(0.24, 0.33, 0.48 + bob);
@@ -143,8 +143,8 @@ function buildSkaterFigure(batch, pos, facing, bobPhase) {
   addEllipsoid(batch, cuffAt[0], cuffAt[1], cuffAt[2], 0.07, 0.045, 0.07, PALETTE.furTrim);
   // Stage 5: fur collar and red scarf as soft torus bands, the tail
   // a chain of capsules streaming and fluttering behind
-  addRing(batch, x, 0.615 + bob, z, dir, side, 0.185, 0.055, PALETTE.furTrim, 1, 0.85);
-  addRing(batch, x, 0.65 + bob, z, dir, side, 0.17, 0.062, PALETTE.scarf, 1, 0.85);
+  addRing(batch, x, 0.615 + bob, z, dir, side, 0.205, 0.06, PALETTE.furTrim, 1, 0.85);
+  addRing(batch, x, 0.65 + bob, z, dir, side, 0.19, 0.068, PALETTE.scarf, 1, 0.85);
   const flutter = Math.sin(bobPhase * 1.7) * 0.06;
   const tailA = at(-0.2, flutter * 0.4, 0.63 + bob);
   const tailB = at(-0.42, flutter, 0.52 + bob);

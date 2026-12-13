@@ -2,17 +2,17 @@
 // dark crack cores read against it; wall snow is near-white but only
 // ever laid as clustered drifts, never as flat grey slabs.
 export const PALETTE = {
-  corridor: [0.62, 0.85, 0.91],
-  corridorAlt: [0.52, 0.78, 0.87],
-  corridorHeart: [0.72, 0.90, 0.95],
+  corridor: [0.55, 0.82, 0.90],
+  corridorAlt: [0.43, 0.73, 0.85],
+  corridorHeart: [0.74, 0.92, 0.96],
   iceVein: [0.92, 0.98, 1.0],
   iceVeinDeep: [0.38, 0.66, 0.80],
   bubble: [0.95, 0.99, 1.0],
   wallTop: [0.10, 0.34, 0.52],
   wallDeep: [0.05, 0.22, 0.38],
   wallBand: [0.20, 0.48, 0.64],
-  wallSnow: [0.90, 0.95, 0.99],
-  frost: [0.78, 0.90, 0.97],
+  wallSnow: [0.80, 0.89, 0.97],
+  frost: [0.70, 0.85, 0.95],
   icicle: [0.82, 0.94, 0.99],
   crackCore: [0.03, 0.14, 0.26],
   crackRim: [0.97, 0.99, 1.0],

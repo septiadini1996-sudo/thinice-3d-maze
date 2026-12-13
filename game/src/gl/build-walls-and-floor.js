@@ -34,28 +34,37 @@ function buildWall(batch, x, y, wallAt) {
   // Stage 2: top panel sunk inside a frost rim, like a frozen tray.
   addBox(batch, x, WALL_HEIGHT + 0.012, y, 0.84, 0.035, 0.84,
     shadeColor(mixColor(PALETTE.wallTop, PALETTE.wallBand, h3), 0.9 + h * 0.2));
-  const rim = shadeColor(PALETTE.frost, 0.62 + h2 * 0.18);
-  addBox(batch, x, WALL_HEIGHT + 0.02, y - 0.465, 1.0, 0.05, 0.07, rim);
-  addBox(batch, x, WALL_HEIGHT + 0.02, y + 0.465, 1.0, 0.05, 0.07, rim);
-  addBox(batch, x - 0.465, WALL_HEIGHT + 0.02, y, 0.07, 0.05, 0.86, rim);
-  addBox(batch, x + 0.465, WALL_HEIGHT + 0.02, y, 0.07, 0.05, 0.86, rim);
+  // Bevel light: south and east rims catch the moon, north and west
+  // fall dim, so every block reads as a raised solid, not a tile.
+  const rimLit = shadeColor(PALETTE.frost, 0.78 + h2 * 0.16);
+  const rimDim = shadeColor(PALETTE.frost, 0.42 + h2 * 0.12);
+  addBox(batch, x, WALL_HEIGHT + 0.02, y - 0.465, 1.0, 0.05, 0.07, rimDim);
+  addBox(batch, x, WALL_HEIGHT + 0.02, y + 0.465, 1.0, 0.05, 0.07, rimLit);
+  addBox(batch, x - 0.465, WALL_HEIGHT + 0.02, y, 0.07, 0.05, 0.86, rimDim);
+  addBox(batch, x + 0.465, WALL_HEIGHT + 0.02, y, 0.07, 0.05, 0.86, rimLit);
+  // Inner panel step: a second sunken field offset by hash, breaking
+  // the uniform square rhythm across the wall field.
+  addBox(batch, x + (h - 0.5) * 0.18, WALL_HEIGHT + 0.03, y + (h2 - 0.5) * 0.18,
+    0.52 + h3 * 0.2, 0.022, 0.52 + h * 0.2,
+    shadeColor(mixColor(PALETTE.wallBand, PALETTE.wallTop, h), 0.92 + h2 * 0.18));
   // Stage 3: snow as a clustered drift — three shrinking, offset
   // mounds — never one flat grey rectangle.
   const dx = (h - 0.5) * 0.44, dz = (h2 - 0.5) * 0.44;
   // Rounded snow mounds, smooth normals grading pixel by pixel —
   // no grey slab survives on a wall top.
   const drift = (ox, oz, rx, rz, lift, shade) => addEllipsoid(
-    batch, x + ox, WALL_HEIGHT + lift, y + oz, rx, 0.04, rz,
-    shadeColor(mixColor(PALETTE.frost, PALETTE.wallSnow, 0.55), shade), 8, 5);
-  drift(dx, dz, 0.19 + h * 0.11, 0.15 + h2 * 0.11, 0.028, 0.82 + h2 * 0.1);
-  drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55, 0.12 + h2 * 0.07, 0.1 + h * 0.07, 0.05, 0.9 + h * 0.05);
-  if (h3 > 0.45) drift(-dx * 1.25, -dz * 1.15, 0.13, 0.1, 0.024, 0.78);
-  // frost blobs softening two top corners, hash-chosen
+    batch, x + ox, WALL_HEIGHT + lift, y + oz, rx, 0.028, rz,
+    shadeColor(mixColor(PALETTE.frost, PALETTE.wallSnow, 0.4), shade), 8, 5);
+  // Sparse and low: a third of walls stay bare glacier, the rest
+  // carry one small blue-white drift, never a uniform white blob.
+  if (h3 > 0.32) drift(dx, dz, 0.12 + h * 0.08, 0.1 + h2 * 0.07, 0.02, 0.7 + h2 * 0.1);
+  if (h3 > 0.62) drift(dx * 0.55 + (h3 - 0.5) * 0.2, dz * 0.55,
+    0.08 + h2 * 0.05, 0.07 + h * 0.05, 0.034, 0.78 + h * 0.05);
+  if (h3 > 0.8) drift(-dx * 1.25, -dz * 1.15, 0.09, 0.07, 0.018, 0.66);
+  // one frost corner softening, hash-chosen, dim and small
   const cx = h > 0.5 ? 0.4 : -0.4, cz = h2 > 0.5 ? 0.4 : -0.4;
-  addEllipsoid(batch, x + cx, WALL_HEIGHT + 0.025, y + cz, 0.13, 0.04, 0.13,
-    shadeColor(PALETTE.frost, 0.8 + h3 * 0.15), 7, 4);
-  addEllipsoid(batch, x - cx, WALL_HEIGHT + 0.02, y - cz, 0.1, 0.032, 0.1,
-    shadeColor(PALETTE.frost, 0.72 + h * 0.15), 7, 4);
+  if (h > 0.4) addEllipsoid(batch, x + cx, WALL_HEIGHT + 0.018, y + cz, 0.09, 0.028, 0.09,
+    shadeColor(PALETTE.frost, 0.68 + h3 * 0.12), 7, 4);
   // diagonal frost inlay across the top panel, hash-angled
   const ia = h * Math.PI, ir = 0.3;
   const idx = Math.cos(ia) * ir, idz = Math.sin(ia) * ir;
@@ -66,10 +75,38 @@ function buildWall(batch, x, y, wallAt) {
     [x - idx + idz * 0.12, WALL_HEIGHT + 0.032, y - idz - idx * 0.12],
   ], shadeColor(PALETTE.frost, 0.55 + h2 * 0.2));
   // Stage 4: icicles and frost streaks on corridor-facing sides.
-  if (!wallAt(x, y + 1)) icicles(batch, x, y, 'south', h);
-  if (!wallAt(x + 1, y)) icicles(batch, x, y, 'east', h2);
+  if (!wallAt(x, y + 1)) { icicles(batch, x, y, 'south', h); facePanel(batch, x, y, 'south', h2); }
+  if (!wallAt(x + 1, y)) { icicles(batch, x, y, 'east', h2); facePanel(batch, x, y, 'east', h3); }
   if (!wallAt(x, y - 1)) icicles(batch, x, y, 'north', h3);
   if (!wallAt(x - 1, y)) icicles(batch, x, y, 'west', h);
+}
+// Carved face panel on the two camera-facing sides: a sunken dark
+// field with a lit lower lip and two vertical melt grooves, so the
+// wall face has architecture instead of one flat blue slab.
+function facePanel(batch, x, y, side, seed) {
+  const dark = shadeColor(PALETTE.wallDeep, 0.72 + seed * 0.2);
+  const lip = shadeColor(PALETTE.wallBand, 1.05 + seed * 0.2);
+  if (side === 'south') {
+    addQuad(batch, [
+      [x - 0.34, 0.16, y + 0.506], [x + 0.34, 0.16, y + 0.506],
+      [x + 0.34, 0.78, y + 0.506], [x - 0.34, 0.78, y + 0.506],
+    ], dark, [0, 0, 1]);
+    addBox(batch, x, 0.145, y + 0.51, 0.72, 0.035, 0.025, lip);
+    for (const g of [-0.17, 0.17]) {
+      addBox(batch, x + g, 0.47, y + 0.512, 0.025, 0.56, 0.018,
+        shadeColor(PALETTE.frost, 0.5 + seed * 0.15));
+    }
+  } else {
+    addQuad(batch, [
+      [x + 0.506, 0.16, y + 0.34], [x + 0.506, 0.16, y - 0.34],
+      [x + 0.506, 0.78, y - 0.34], [x + 0.506, 0.78, y + 0.34],
+    ], shadeColor(dark, 0.85), [1, 0, 0]);
+    addBox(batch, x + 0.51, 0.145, y, 0.025, 0.035, 0.72, shadeColor(lip, 0.85));
+    for (const g of [-0.17, 0.17]) {
+      addBox(batch, x + 0.512, 0.47, y + g, 0.018, 0.56, 0.025,
+        shadeColor(PALETTE.frost, 0.42 + seed * 0.15));
+    }
+  }
 }
 function icicles(batch, x, y, side, seed) {
   for (let i = 0; i < 2; i++) {
@@ -112,10 +149,16 @@ function buildFloor(batch, run, x, y) {
   // Stage 3 detail: frost bloom creeping from one tile corner,
   // a flat rounded patch with a smaller bright heart.
   const fx = x + (h > 0.5 ? 0.34 : -0.34), fz = y + (h2 > 0.5 ? 0.34 : -0.34);
-  addEllipsoid(batch, fx, 0.01, fz, 0.2 + h3 * 0.08, 0.014, 0.16 + h * 0.07,
-    shadeColor(PALETTE.frost, 0.88), 8, 4);
-  addEllipsoid(batch, fx, 0.018, fz, 0.11, 0.012, 0.09,
-    shadeColor(PALETTE.bubble, 0.96), 8, 4);
+  if (h3 > 0.3) {
+    addEllipsoid(batch, fx, 0.01, fz, 0.15 + h3 * 0.06, 0.012, 0.12 + h * 0.05,
+      shadeColor(PALETTE.frost, 0.8), 8, 4);
+    addEllipsoid(batch, fx, 0.016, fz, 0.08, 0.01, 0.065,
+      shadeColor(PALETTE.bubble, 0.9), 8, 4);
+  }
+  // Polished centre sheen: a soft bright lens where skates pass,
+  // pulling the eye along the corridor instead of across tiles.
+  addEllipsoid(batch, x, 0.008, y, 0.3, 0.008, 0.3,
+    shadeColor(PALETTE.corridorHeart, 1.02), 10, 4);
 }
 function vein(batch, cx, cz, angle, reach, color, width, lift) {
   const dx = Math.cos(angle) * reach, dz = Math.sin(angle) * reach;

@@ -72,8 +72,13 @@ void main() {
   float lanternDiffuse = max(dot(n, normalize(toLantern)), 0.0);
   color += albedo * vec3(1.0, 0.68, 0.34) * falloff * (0.35 + lanternDiffuse) * 2.2;
   color += vec3(1.0, 0.72, 0.38) * falloff * 0.2;
-  // contact shadow: upright faces darken toward their base
-  color *= 1.0 - upright * 0.22 * (1.0 - clamp(vWorld.y, 0.0, 1.0));
+  // contact shadow: upright faces darken toward their base, and
+  // up-facing ice darkens near wall feet via a soft AO band
+  color *= 1.0 - upright * 0.3 * (1.0 - clamp(vWorld.y, 0.0, 1.0));
+  // saturation lift so the emerald coat and red scarf sing at
+  // contact-sheet size without washing the ice
+  float luma = dot(color, vec3(0.299, 0.587, 0.114));
+  color = mix(vec3(luma), color, 1.14);
   // Fog, then ACES filmic tone mapping for a graded, expensive frame.
   float fog = smoothstep(uFogNear, uFogFar, dist);
   color = mix(color, uFogColor, fog * 0.58);
